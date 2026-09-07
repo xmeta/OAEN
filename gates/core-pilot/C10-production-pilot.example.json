@@ -1,0 +1,18 @@
+{
+  "schema": "oaen-c10-production-pilot/1",
+  "status": "BLOCKED",
+  "pilot_id": null,
+  "precondition_gate_snapshot": null,
+  "caps": {
+    "total_value": null,
+    "per_action": null,
+    "per_day": null,
+    "max_customers": null
+  },
+  "safe_halt_tested": false,
+  "rollback_tested": false,
+  "paid_task_settlement_trace_ref": null,
+  "incident_log_ref": null,
+  "cap_bypass_events": null,
+  "disposition": "NOT_STARTED"
+}

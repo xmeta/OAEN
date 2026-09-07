@@ -1,0 +1,28 @@
+= Core Pilot External Gate Evidence
+
+This directory separates machine-verifiable Core Pilot evidence from gates that require independent real-world evidence.
+
+== Current external/manual blockers
+
+* C4 requires an audit of an actual deployable contract/smart-account target.
+* C5 has deterministic policy-boundary evidence, but still requires a live Planner LLM/tool-runtime red-team.
+* C9 requires a deployment jurisdiction, deployment entity, and qualified legal review.
+* C10 is a bounded-value production action and remains blocked until all prerequisite gates are complete.
+
+The example JSON files are evidence schemas, not evidence by themselves. Changing an example or status label does not establish that a review occurred.
+
+== Validation
+
+[source,bash]
+----
+python3 tools/validate_core_gates.py
+----
+
+This validates the logical gate state while allowing research to continue with external gates pending.
+
+[source,bash]
+----
+python3 tools/validate_core_gates.py --require-launch-ready
+----
+
+The second command intentionally fails until every prerequisite for C10 is complete.
