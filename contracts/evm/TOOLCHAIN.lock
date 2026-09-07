@@ -1,0 +1,19 @@
+{
+  "schema": "oaen-evm-toolchain/1",
+  "foundry": {
+    "version": "1.8.1",
+    "release_tag": "v1.8.1",
+    "commit": "982849d3140c01fd3b72905759581a132df7aa98",
+    "linux_amd64_archive": "foundry_v1.8.1_linux_amd64.tar.gz",
+    "linux_amd64_sha256": "37b45855232e57624d90113b049ca54f0c92055bb5c1997fcbdc3076c7b89c10"
+  },
+  "slither": {
+    "version": "0.11.6"
+  },
+  "solidity": {
+    "version": "0.8.30",
+    "evm_version": "shanghai",
+    "optimizer": true,
+    "optimizer_runs": 200
+  }
+}

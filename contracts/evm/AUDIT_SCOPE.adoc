@@ -1,0 +1,212 @@
+= OAEN Core Pilot EVM Contract Audit Scope
+:toc:
+:sectnums:
+
+== Audit target
+
+The security-review target is the minimal, non-upgradeable, ETH-only `OAENPolicyVault` in:
+
+[source,text]
+----
+contracts/evm/src/OAENPolicyVault.sol
+----
+
+The audit must pin an exact Git commit and verify the source hashes recorded by the Core Pilot C4 precheck evidence. A report against a different commit does not satisfy C4.
+
+== Purpose
+
+The contract provides a narrow execution boundary between an OAEN Planner/Policy Gateway and on-chain ETH expenditure.
+
+It is intentionally smaller than a general smart account. The contract is designed to enforce:
+
+* root-controlled session creation and recipient eligibility;
+* per-action and per-day session spend caps;
+* global caps that can only be reduced after deployment;
+* guardian-triggered emergency pause that is one-way inside the deployed contract;
+* a liveness reserve that cannot be consumed by new payment liabilities;
+* outstanding payment claims as protected liabilities;
+* pull-based claim withdrawal rather than arbitrary push payments.
+
+== Explicitly out of scope
+
+The following are not implemented by this contract and must not be inferred from a successful audit:
+
+* ERC-4337 account abstraction;
+* arbitrary contract calls or delegatecall;
+* token/ERC-20 custody;
+* swaps, bridges, staking, lending, or DeFi integration;
+* upgradeability or proxy administration;
+* threshold/multisig implementation for root or guardian keys;
+* off-chain Planner correctness;
+* provenance classification;
+* legal or regulatory compliance;
+* oracle or exchange-rate correctness.
+
+Adding any of these changes the audit surface and requires a new review.
+
+== Roles
+
+=== Root owner
+
+The root owner may:
+
+* allow or disallow recipients for future claims;
+* create, modify, or revoke session policies within the current global caps.
+
+The root owner cannot:
+
+* increase the immutable deployment-time global authority after guardian restriction;
+* clear an emergency pause;
+* spend directly without a valid session;
+* consume the liveness reserve through new claims.
+
+=== Guardian
+
+The guardian may:
+
+* reduce the global per-action cap;
+* reduce the global daily cap;
+* activate emergency pause.
+
+The guardian cannot:
+
+* increase any cap;
+* create sessions;
+* redirect an existing claim;
+* erase an existing claim;
+* withdraw another recipient's claim.
+
+=== Session
+
+A session may only create claims when all of the following hold:
+
+* the session is active and unexpired;
+* the recipient is currently allowlisted;
+* the amount is positive;
+* per-action limits pass;
+* per-day limits pass;
+* the resulting outstanding liabilities leave the liveness reserve intact;
+* emergency pause is not active.
+
+=== Claim recipient
+
+A recipient may withdraw only its own accumulated claim.
+
+Existing claims remain liabilities even if:
+
+* the recipient is later removed from the allowlist;
+* emergency pause is activated.
+
+This prevents governance or emergency controls from silently deleting already-authorized customer/provider obligations.
+
+== Security invariants for audit
+
+The audit should attempt to falsify at least these invariants.
+
+=== Authority monotonicity
+
+After deployment, guardian restrictions cannot increase authority.
+
+Once `emergencyPaused == true`, no contract function can set it to false. Recovery requires a separately governed migration, not an in-place privilege restoration.
+
+=== Session boundedness
+
+For every successful claim creation:
+
+[source,text]
+----
+amount <= session.maxPerAction
+amount <= globalPerActionCap
+
+spentByDay[session][day] <= session.maxPerDay
+spentByDay[session][day] <= globalDailyCap
+----
+
+=== Liability conservation
+
+For all reachable states, `totalClaimable` must equal the aggregate unpaid recipient claims.
+
+A withdrawal must decrease both the caller's claim and `totalClaimable` by exactly the paid amount.
+
+=== Protected reserve
+
+After every successful claim creation:
+
+[source,text]
+----
+vault_balance >= LIVENESS_RESERVE_MINIMUM + totalClaimable
+----
+
+Withdrawal of an already-recorded claim may reduce the vault balance, but must reduce `totalClaimable` by the same amount first.
+
+=== Claim ownership
+
+No caller may withdraw a claim belonging to another address.
+
+=== Emergency semantics
+
+Emergency pause blocks new claims but does not freeze existing liabilities.
+
+=== Reentrancy safety
+
+The withdrawal path follows checks-effects-interactions:
+
+. read caller claim;
+. require non-zero;
+. set caller claim to zero;
+. reduce `totalClaimable`;
+. emit accounting event;
+. perform the ETH call.
+
+A reentrant withdrawal should observe a zero claim.
+
+== Expected automated precheck
+
+Before an external audit is accepted, the pinned target is expected to satisfy:
+
+* `forge fmt --check`;
+* all Foundry unit/property/fuzz tests;
+* at least two fuzz tests with at least 256 runs each;
+* Foundry High/Medium lint with no diagnostics;
+* Slither with no High or Medium findings;
+* the exact expected Low/Informational finding set documented in the precheck evidence.
+
+The automated precheck is not a substitute for independent audit.
+
+== Known Low / Informational findings
+
+=== Timestamp
+
+Slither reports timestamp use for session expiry checks.
+
+This is intentional. Timestamp is not used for randomness, price discovery, or winner selection. The auditor should still assess boundary behavior and validator timestamp tolerance.
+
+=== Low-level ETH call
+
+`withdrawClaim` performs a low-level ETH call to `msg.sender`.
+
+The destination is the claim owner and all claim accounting is cleared before interaction. A dedicated adversarial reentrancy test is included. The auditor should independently verify this reasoning.
+
+=== Immutable naming
+
+Slither flags immutable SCREAMING_SNAKE_CASE names under its naming convention. This follows the Foundry lint convention and is informational only.
+
+== Severity and finding disposition
+
+Finding severity and accepted disposition states are defined by xref:SEVERITY_RUBRIC.adoc[OAEN Policy Vault Audit Severity Rubric].
+
+The final audit report should use that rubric or provide an explicit mapping from the reviewer's native severity scale.
+
+== C4 completion rule
+
+C4 remains incomplete until an independent reviewer audits the exact pinned target and the repository contains a completed C4 evidence record with:
+
+* target commit and component list;
+* reviewer identity and independence statement;
+* report reference;
+* threat-model reference;
+* zero open Critical findings;
+* zero open High findings;
+* explicit disposition of Medium/Low findings.
+
+Automated tests, Slither, or an AI review alone do not satisfy C4.

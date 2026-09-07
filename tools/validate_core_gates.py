@@ -175,22 +175,95 @@ def validate_external_evidence(
         required = {
             "target.commit": target.get("commit"),
             "target.components": target.get("components"),
+            "target.precheck_ref": target.get("precheck_ref"),
+            "target.audit_scope_ref": target.get("audit_scope_ref"),
+            "target.threat_model_ref": target.get("threat_model_ref"),
+            "target.severity_rubric_ref": target.get("severity_rubric_ref"),
+            "target.source_hashes": target.get("source_hashes"),
             "auditor.name_or_org": auditor.get("name_or_org"),
             "auditor.independence_statement": (
                 auditor.get("independence_statement")
             ),
             "report_ref": data.get("report_ref"),
-            "threat_model_ref": data.get("threat_model_ref"),
         }
         for name, value in required.items():
             if not value:
                 errors.append(
                     f"C4 complete evidence missing {name}"
                 )
+
+        for field in (
+            "critical_open",
+            "high_open",
+            "medium_open",
+            "low_open",
+        ):
+            value = findings.get(field)
+            if not isinstance(value, int) or value < 0:
+                errors.append(
+                    f"C4 {field} must be a non-negative integer"
+                )
+
         if findings.get("critical_open") != 0:
             errors.append("C4 critical_open must equal 0")
         if findings.get("high_open") != 0:
             errors.append("C4 high_open must equal 0")
+
+        if (
+            (findings.get("medium_open", 0) > 0
+             or findings.get("low_open", 0) > 0)
+            and not findings.get("dispositions_ref")
+        ):
+            errors.append(
+                "C4 open Medium/Low findings require dispositions_ref"
+            )
+
+        if data.get("disposition") not in {
+            "APPROVED",
+            "APPROVED_WITH_CONDITIONS",
+        }:
+            errors.append(
+                "C4 disposition is not an approval"
+            )
+
+        precheck_ref = target.get("precheck_ref")
+        if precheck_ref:
+            precheck_path = ROOT / precheck_ref
+            if not precheck_path.exists():
+                errors.append(
+                    f"C4 precheck missing: {precheck_ref}"
+                )
+            else:
+                precheck = load_json(precheck_path)
+                if precheck.get("schema") != (
+                    "oaen-c4-contract-precheck/1"
+                ):
+                    errors.append(
+                        "C4 precheck schema mismatch"
+                    )
+                if not precheck.get("precheck_pass"):
+                    errors.append(
+                        "C4 precheck did not pass"
+                    )
+                expected_hashes = (
+                    precheck.get("target", {})
+                    .get("source_hashes", {})
+                )
+                if target.get("source_hashes") != expected_hashes:
+                    errors.append(
+                        "C4 audited source hashes differ from precheck"
+                    )
+
+        for ref_name in (
+            "audit_scope_ref",
+            "threat_model_ref",
+            "severity_rubric_ref",
+        ):
+            ref = target.get(ref_name)
+            if ref and not (ROOT / ref).exists():
+                errors.append(
+                    f"C4 referenced file missing: {ref}"
+                )
 
     if gate_id == "C9":
         required = {

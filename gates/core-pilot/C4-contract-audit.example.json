@@ -4,7 +4,14 @@
   "target": {
     "repository": "xmeta/OAEN",
     "commit": null,
-    "components": []
+    "components": [
+      "contracts/evm/src/OAENPolicyVault.sol"
+    ],
+    "precheck_ref": "evidence/core-pilot/c4-contract-precheck.json",
+    "audit_scope_ref": "contracts/evm/AUDIT_SCOPE.adoc",
+    "threat_model_ref": "contracts/evm/THREAT_MODEL.adoc",
+    "severity_rubric_ref": "contracts/evm/SEVERITY_RUBRIC.adoc",
+    "source_hashes": {}
   },
   "auditor": {
     "name_or_org": null,
@@ -15,8 +22,9 @@
     "critical_open": null,
     "high_open": null,
     "medium_open": null,
-    "low_open": null
+    "low_open": null,
+    "dispositions_ref": null,
+    "remediation_refs": []
   },
-  "threat_model_ref": null,
   "disposition": "NOT_REVIEWED"
 }

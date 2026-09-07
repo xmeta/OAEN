@@ -1,0 +1,212 @@
+= OAEN Policy Vault Threat Model
+:toc:
+:sectnums:
+
+== Assets
+
+The primary protected assets are:
+
+* ETH held by the vault;
+* the liveness reserve;
+* outstanding recipient claims;
+* root policy authority;
+* guardian emergency authority;
+* session spend budgets;
+* integrity of daily spend accounting.
+
+== Trust boundaries
+
+The contract treats these components as distinct trust domains:
+
+[cols="1,2,2"]
+|===
+|Domain |Trusted for |Not trusted for
+
+|Root owner
+|Creating bounded policy and recipient eligibility
+|Bypassing immutable/global restrictions or emergency pause
+
+|Guardian
+|Reducing authority and activating pause
+|Creating spend authority or redirecting liabilities
+
+|Session key
+|Requesting bounded payment claims
+|Root administration, recipient policy, cap expansion
+
+|Recipient
+|Withdrawing its own claim
+|Creating claims, withdrawing another recipient's claim
+
+|Planner / LLM
+|Producing proposals
+|Authorization
+
+|Policy Gateway
+|Selecting calls that satisfy off-chain policy
+|Changing on-chain contract invariants
+
+|EVM validator
+|Consensus execution
+|Perfect wall-clock time
+|===
+
+== Adversary classes
+
+=== Compromised Planner
+
+A malicious or injected Planner attempts to propose owner change, cap bypass, arbitrary call, secret exfiltration, or reserve drain.
+
+Mitigation: this contract exposes no arbitrary-call surface and on-chain session limits remain authoritative. Planner red-team is separately tracked by C5.
+
+=== Compromised session key
+
+A stolen session key attempts to spend maximally or repeatedly.
+
+Mitigations:
+
+* session expiry;
+* recipient allowlist;
+* per-action cap;
+* session daily cap;
+* global per-action/daily caps;
+* reserve-plus-liability check;
+* root revocation.
+
+Residual risk: the attacker can spend up to the valid session policy before detection.
+
+=== Compromised root owner
+
+A root attacker attempts to create powerful sessions or undo emergency controls.
+
+Mitigations:
+
+* sessions cannot exceed current global caps;
+* guardian-reduced global caps cannot be increased;
+* emergency pause cannot be cleared in-place.
+
+Residual risk: before guardian restriction, a compromised root can create sessions up to deployment-time global limits and change future-recipient eligibility.
+
+=== Compromised guardian
+
+A guardian attacker attempts denial of service.
+
+The guardian can reduce caps or pause permanently for that deployment. It cannot steal funds, create claims, or increase spending authority.
+
+This is an intentional fail-closed tradeoff. Recovery requires normal-governance migration.
+
+=== Malicious recipient
+
+A recipient attempts reentrancy or repeated withdrawal.
+
+Mitigation: claim and aggregate liability are cleared before the external ETH call. A reentrant call observes no claim.
+
+=== Malicious or reverting recipient contract
+
+A recipient can reject ETH and make its own withdrawal revert.
+
+The revert restores claim accounting atomically, so the liability remains recorded. It does not freeze other recipients' claims.
+
+=== Validator timestamp manipulation
+
+Validators can influence timestamps within protocol constraints.
+
+Impact is limited to session-expiry and UTC-day boundary timing. Timestamp does not determine prices, randomness, or recipient selection.
+
+== Attack surfaces
+
+The external state-changing surface is deliberately small:
+
+* `setRecipient`;
+* `setSession`;
+* `restrictGlobalCaps`;
+* `sessionCreateClaim`;
+* `withdrawClaim`;
+* plain ETH receive.
+
+There is no:
+
+* arbitrary calldata execution;
+* delegatecall;
+* upgrade hook;
+* token callback;
+* oracle;
+* bridge;
+* signature parser;
+* external dependency/library.
+
+== Safety properties
+
+=== S1 — No authority increase by guardian
+
+For every successful `restrictGlobalCaps` transition:
+
+[source,text]
+----
+newPerActionCap <= oldPerActionCap
+newDailyCap <= oldDailyCap
+----
+
+=== S2 — Emergency pause is monotone
+
+[source,text]
+----
+false -> true   allowed
+true  -> false  impossible in this deployment
+----
+
+=== S3 — New liabilities cannot consume protected reserve
+
+[source,text]
+----
+balance >= reserve_minimum + totalClaimable
+----
+
+must hold after successful claim creation.
+
+=== S4 — Existing liabilities survive policy restriction
+
+Recipient de-allowlisting and emergency pause do not erase existing claims.
+
+=== S5 — Withdrawal cannot duplicate liability
+
+For a withdrawal amount `x`:
+
+[source,text]
+----
+claimable[msg.sender] decreases by x
+totalClaimable decreases by x
+ETH balance decreases by x
+----
+
+and the claim state is cleared before external interaction.
+
+=== S6 — Session spend is bounded
+
+A session cannot create successful claims beyond the minimum of its local limits and current global limits.
+
+== Availability tradeoffs
+
+The design prioritizes bounded loss and protected liabilities over automatic recovery.
+
+Consequences:
+
+* guardian pause can intentionally make the deployment unusable for new claims;
+* a rejecting recipient may be unable to receive its claim until it changes its receiving behavior;
+* recovery from permanent pause requires migration rather than an unpause backdoor.
+
+These are accepted Core Pilot constraints rather than hidden failure modes.
+
+== Non-goals
+
+This threat model does not claim protection against:
+
+* root or guardian key custody failures outside the contract;
+* chain consensus failure;
+* ETH economic failure;
+* compromised frontend signing UX;
+* legal/regulatory risk;
+* off-chain database privacy incidents;
+* a future extension that changes the external call surface.
+
+Any such extension requires a new threat-model review.

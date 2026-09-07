@@ -1,0 +1,52 @@
+{
+  "errors": [],
+  "foundry": {
+    "format_pass": true,
+    "fuzz_test_count": 2,
+    "high_medium_lint_pass": true,
+    "minimum_fuzz_runs": 256,
+    "test_fail_count": 0,
+    "test_pass_count": 22
+  },
+  "precheck_pass": true,
+  "schema": "oaen-c4-contract-precheck/1",
+  "scope_note": "This is an automated pre-audit check, not an independent security audit and not C4 completion evidence.",
+  "slither": {
+    "detector_counts": {
+      "low-level-calls": 1,
+      "naming-convention": 3,
+      "timestamp": 2
+    },
+    "expected_low_information_findings": {
+      "low-level-calls": "withdrawClaim pays msg.sender only after the claim and total liability are cleared; dedicated reentrancy test covers the interaction.",
+      "naming-convention": "Immutable names intentionally follow Foundry SCREAMING_SNAKE_CASE guidance.",
+      "timestamp": "Session expiry and daily accounting use block.timestamp; no randomness or price oracle depends on timestamp."
+    },
+    "finding_count": 6,
+    "impact_counts": {
+      "Informational": 4,
+      "Low": 2
+    }
+  },
+  "target": {
+    "contract": "OAENPolicyVault",
+    "evm_version": "shanghai",
+    "runtime_bytecode_bytes": 3724,
+    "solc_version": "0.8.30",
+    "source": "contracts/evm/src/OAENPolicyVault.sol",
+    "source_hashes": {
+      "AUDIT_SCOPE.adoc": "26b1cce756ed6709861f9ef1812ee086f3afb247eff5eb87dee576c89a236ea5",
+      "SEVERITY_RUBRIC.adoc": "230695d5cfda61bc3965562de41cb0b91d55bd01e46b28a6aa87d155699bd40b",
+      "THREAT_MODEL.adoc": "d88428e0ddba84ccc157ba34804d8edd5a8e8710ee9755bff25d81cd7a5b5554",
+      "TOOLCHAIN.lock": "cdc77a78fff26370437399923ab3b808b7df24d326c4e56783cf293c141050a5",
+      "foundry.toml": "d6016a3638b84065801e581a54848b833b0c8e338db4220c5b09acca6bd9a76b",
+      "src/OAENPolicyVault.sol": "270426461b3a407b544fad6434c9a0c25aeb48ba60c89874c73b82972fd87ea4",
+      "test/OAENPolicyVault.t.sol": "cb0c786fcf8824bd172bd8f7826fa739d19ad409dddc74ac8f12ecacd03d400c",
+      "test/OAENPolicyVaultReentrancy.t.sol": "89567748b357d1661ed56a603044a5f65f5049c0847e53812265802899b8b7de"
+    }
+  },
+  "toolchain": {
+    "forge": "forge Version: 1.8.1",
+    "slither": "0.11.6"
+  }
+}
