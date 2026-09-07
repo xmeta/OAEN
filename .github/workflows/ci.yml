@@ -1,0 +1,29 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  docs-and-core-pilot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate AsciiDoc source structure
+        run: python3 tools/validate.py
+
+      - name: Install Asciidoctor
+        run: sudo apt-get update && sudo apt-get install -y asciidoctor
+
+      - name: Build OAEN specification
+        run: asciidoctor --failure-level WARN -o /tmp/OAEN.html OAEN.adoc
+
+      - name: Test Core Pilot reference harness
+        run: cargo test --manifest-path implementation/core-pilot/Cargo.toml
+
+      - name: Regenerate C1 evidence
+        run: |
+          cargo run --quiet --manifest-path implementation/core-pilot/Cargo.toml --bin c1-evidence > /tmp/c1-evidence.json
+          diff -u evidence/core-pilot/c1-evidence.json /tmp/c1-evidence.json
