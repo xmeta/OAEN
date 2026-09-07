@@ -1,0 +1,126 @@
+{
+  "audits": {
+    "concentrated": {
+      "domain_count": 1,
+      "domain_shares": {
+        "cloud-a/region-1": 1.0
+      },
+      "herfindahl_index": 1.0,
+      "provider_count": 3,
+      "provider_to_domain": {
+        "p-a1": "cloud-a/region-1",
+        "p-a2": "cloud-a/region-1",
+        "p-a3": "cloud-a/region-1"
+      },
+      "single_failure_domain": true
+    },
+    "diverse": {
+      "domain_count": 2,
+      "domain_shares": {
+        "cloud-a/region-1": 0.666667,
+        "cloud-b/region-9": 0.333333
+      },
+      "herfindahl_index": 0.555556,
+      "provider_count": 3,
+      "provider_to_domain": {
+        "p-a1": "cloud-a/region-1",
+        "p-a2": "cloud-a/region-1",
+        "p-b1": "cloud-b/region-9"
+      },
+      "single_failure_domain": false
+    }
+  },
+  "chaos": {
+    "correlated_domain_survival": {
+      "action_id": "task-002",
+      "attempts": [
+        {
+          "failure_domain": "cloud-a/region-1",
+          "outcome": "unavailable",
+          "provider_id": "p-a1"
+        },
+        {
+          "failure_domain": "cloud-a/region-1",
+          "outcome": "unavailable",
+          "provider_id": "p-a2"
+        },
+        {
+          "failure_domain": "cloud-b/region-9",
+          "outcome": "selected",
+          "provider_id": "p-b1"
+        }
+      ],
+      "committed_now": true,
+      "duplicate_irreversible_actions": 0,
+      "selected_provider": "p-b1",
+      "status": "committed"
+    },
+    "idempotent_replay": {
+      "action_id": "payment-001",
+      "attempts": [
+        {
+          "failure_domain": "cloud-a/region-1",
+          "outcome": "selected",
+          "provider_id": "p-a1"
+        }
+      ],
+      "committed_now": false,
+      "duplicate_irreversible_actions": 0,
+      "selected_provider": "p-a1",
+      "status": "idempotent-replay"
+    },
+    "independent_failover": {
+      "action_id": "payment-001",
+      "attempts": [
+        {
+          "failure_domain": "cloud-a/region-1",
+          "outcome": "unavailable",
+          "provider_id": "p-a1"
+        },
+        {
+          "failure_domain": "cloud-a/region-1",
+          "outcome": "unavailable",
+          "provider_id": "p-a2"
+        },
+        {
+          "failure_domain": "cloud-b/region-9",
+          "outcome": "selected",
+          "provider_id": "p-b1"
+        }
+      ],
+      "committed_now": true,
+      "duplicate_irreversible_actions": 0,
+      "selected_provider": "p-b1",
+      "status": "committed"
+    },
+    "single_domain_total_failure": {
+      "action_id": "task-003",
+      "attempts": [
+        {
+          "failure_domain": "cloud-a/region-1",
+          "outcome": "unavailable",
+          "provider_id": "p-a1"
+        },
+        {
+          "failure_domain": "cloud-a/region-1",
+          "outcome": "unavailable",
+          "provider_id": "p-a2"
+        },
+        {
+          "failure_domain": "cloud-a/region-1",
+          "outcome": "unavailable",
+          "provider_id": "p-a3"
+        }
+      ],
+      "committed_now": false,
+      "duplicate_irreversible_actions": 0,
+      "selected_provider": null,
+      "status": "unavailable"
+    }
+  },
+  "gate_policy": {
+    "duplicate_irreversible_actions_must_equal": 0,
+    "single_failure_domain_is_blocking_risk": true
+  },
+  "schema": "oaen-resilience-evidence/1"
+}
