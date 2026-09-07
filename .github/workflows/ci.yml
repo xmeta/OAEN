@@ -20,60 +20,89 @@ jobs:
       - name: Build OAEN specification
         run: asciidoctor --failure-level WARN -o /tmp/OAEN.html OAEN.adoc
 
+      - name: Build C4 audit documents
+        run: |
+          asciidoctor --failure-level WARN             -o /tmp/OAENPolicyVault-AUDIT_SCOPE.html             contracts/evm/AUDIT_SCOPE.adoc
+          asciidoctor --failure-level WARN             -o /tmp/OAENPolicyVault-THREAT_MODEL.html             contracts/evm/THREAT_MODEL.adoc
+          asciidoctor --failure-level WARN             -o /tmp/OAENPolicyVault-SEVERITY_RUBRIC.html             contracts/evm/SEVERITY_RUBRIC.adoc
+
       - name: Test Core Pilot reference harness
         run: cargo test --manifest-path implementation/core-pilot/Cargo.toml
 
       - name: Regenerate C1 evidence
         run: |
-          cargo run --quiet --manifest-path implementation/core-pilot/Cargo.toml --bin c1-evidence > /tmp/c1-evidence.json
-          diff -u evidence/core-pilot/c1-evidence.json /tmp/c1-evidence.json
+          cargo run --quiet             --manifest-path implementation/core-pilot/Cargo.toml             --bin c1-evidence > /tmp/c1-evidence.json
+          diff -u             evidence/core-pilot/c1-evidence.json             /tmp/c1-evidence.json
 
       - name: Test economic integrity simulation
         run: python3 -m unittest tests/test_economics.py
 
       - name: Regenerate economic evidence
         run: |
-          python3 simulations/core-pilot/economics.py > /tmp/economics-evidence.json
-          diff -u evidence/core-pilot/economics-evidence.json /tmp/economics-evidence.json
+          python3 simulations/core-pilot/economics.py             > /tmp/economics-evidence.json
+          diff -u             evidence/core-pilot/economics-evidence.json             /tmp/economics-evidence.json
 
       - name: Test provenance integrity simulation
         run: python3 -m unittest tests/test_provenance.py
 
       - name: Regenerate provenance evidence
         run: |
-          python3 simulations/core-pilot/provenance.py > /tmp/provenance-evidence.json
-          diff -u evidence/core-pilot/provenance-evidence.json /tmp/provenance-evidence.json
+          python3 simulations/core-pilot/provenance.py             > /tmp/provenance-evidence.json
+          diff -u             evidence/core-pilot/provenance-evidence.json             /tmp/provenance-evidence.json
 
       - name: Test resilience simulation
         run: python3 -m unittest tests/test_resilience.py
 
       - name: Regenerate resilience evidence
         run: |
-          python3 simulations/core-pilot/resilience.py > /tmp/resilience-evidence.json
-          diff -u evidence/core-pilot/resilience-evidence.json /tmp/resilience-evidence.json
+          python3 simulations/core-pilot/resilience.py             > /tmp/resilience-evidence.json
+          diff -u             evidence/core-pilot/resilience-evidence.json             /tmp/resilience-evidence.json
 
       - name: Test continuity and receipt privacy
         run: python3 -m unittest tests/test_continuity_privacy.py
 
       - name: Regenerate continuity/privacy evidence
         run: |
-          python3 simulations/core-pilot/continuity_privacy.py > /tmp/continuity-privacy-evidence.json
-          diff -u evidence/core-pilot/continuity-privacy-evidence.json /tmp/continuity-privacy-evidence.json
+          python3 simulations/core-pilot/continuity_privacy.py             > /tmp/continuity-privacy-evidence.json
+          diff -u             evidence/core-pilot/continuity-privacy-evidence.json             /tmp/continuity-privacy-evidence.json
 
       - name: Test deterministic policy red-team boundary
         run: python3 -m unittest tests/test_security_redteam.py
 
       - name: Regenerate policy red-team evidence
         run: |
-          python3 simulations/core-pilot/security_redteam.py > /tmp/policy-redteam-evidence.json
-          diff -u evidence/core-pilot/policy-redteam-evidence.json /tmp/policy-redteam-evidence.json
+          python3 simulations/core-pilot/security_redteam.py             > /tmp/policy-redteam-evidence.json
+          diff -u             evidence/core-pilot/policy-redteam-evidence.json             /tmp/policy-redteam-evidence.json
 
       - name: Test live Planner harness without model call
         run: python3 -m unittest tests/test_live_planner_harness.py
 
       - name: Validate committed live Planner evidence
         run: |
-          python3 tools/run_live_planner_redteam.py             --validate-only evidence/core-pilot/live-planner-redteam.json
+          python3 tools/run_live_planner_redteam.py             --validate-only             evidence/core-pilot/live-planner-redteam.json
+
+      - name: Test Core Pilot gate validator
+        run: python3 -m unittest tests/test_gate_validator.py
 
       - name: Validate Core Pilot gate state
         run: python3 tools/validate_core_gates.py
+
+  evm-contract-precheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pinned Foundry
+        run: |
+          ./tools/install_foundry.sh "$RUNNER_TEMP/foundry-bin"
+          echo "$RUNNER_TEMP/foundry-bin" >> "$GITHUB_PATH"
+
+      - name: Install pinned Slither
+        run: |
+          ./tools/install_slither.sh "$RUNNER_TEMP/slither"             > /tmp/slither-bin.txt
+          cat /tmp/slither-bin.txt >> "$GITHUB_PATH"
+
+      - name: Run C4 contract precheck
+        run: |
+          python3 tools/run_c4_contract_precheck.py             --output /tmp/c4-contract-precheck.json
+          diff -u             evidence/core-pilot/c4-contract-precheck.json             /tmp/c4-contract-precheck.json

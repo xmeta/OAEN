@@ -24,8 +24,14 @@
     },
     "C4": {
       "status": "PENDING_EXTERNAL",
-      "evidence": [],
-      "reason": "No deployable smart-account/contract target has completed independent audit."
+      "evidence": [
+        "evidence/core-pilot/c4-contract-precheck.json",
+        "contracts/evm/AUDIT_SCOPE.adoc",
+        "contracts/evm/THREAT_MODEL.adoc",
+        "contracts/evm/TOOLCHAIN.lock",
+        "contracts/evm/SEVERITY_RUBRIC.adoc"
+      ],
+      "reason": "Deployable OAENPolicyVault target is audit-ready and passes automated precheck; independent external audit remains required."
     },
     "C5": {
       "status": "COMPLETE",

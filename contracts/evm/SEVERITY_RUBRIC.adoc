@@ -1,0 +1,97 @@
+= OAEN Policy Vault Audit Severity Rubric
+:sectnums:
+
+== Purpose
+
+This rubric defines the minimum severity language used to decide whether the Core Pilot C4 contract-audit gate may close.
+
+Severity considers both exploit impact and realistic exploitability for the exact pinned deployment target. The reviewer should document assumptions rather than mechanically map scanner labels.
+
+== Critical
+
+A finding is Critical when realistic exploitation can cause catastrophic loss or irreversible control failure with little or no additional precondition.
+
+Examples include:
+
+* unrestricted theft or redirection of a substantial portion of vault funds;
+* arbitrary authority expansion or root/guardian takeover from an unprivileged caller;
+* bypass of emergency pause or protected-liability accounting that permits systemic loss;
+* permanent corruption of claim accounting that makes the contract economically insolvent;
+* a broadly exploitable invariant failure with no practical operational containment.
+
+C4 rule: **zero open Critical findings**.
+
+== High
+
+A finding is High when exploitation can cause major fund loss, major authorization bypass, or permanent denial of important protected obligations, but requires meaningful preconditions or has narrower blast radius than Critical.
+
+Examples include:
+
+* stealing or redirecting another recipient's claim;
+* exceeding configured global/session caps in a practically exploitable way;
+* consuming the liveness reserve despite the reserve invariant;
+* resetting a one-way emergency restriction;
+* repeat withdrawal or reentrancy that duplicates liabilities;
+* root/guardian access-control failure with material consequences.
+
+C4 rule: **zero open High findings**.
+
+== Medium
+
+A finding is Medium when exploitation has bounded financial/security impact, requires substantial conditions, or materially weakens defense in depth without directly defeating the primary invariants.
+
+Examples include:
+
+* a bounded denial-of-service against a subset of valid operations;
+* timestamp-edge behavior with meaningful operational impact;
+* accounting ambiguity that cannot create theft but can complicate recovery;
+* a configuration footgun that requires privileged misuse.
+
+C4 rule: Medium findings may remain only when each has an explicit disposition, owner, rationale, and—when applicable—remediation or operational control.
+
+== Low
+
+A finding is Low when impact is minor, highly constrained, or primarily hardening-oriented.
+
+Examples include:
+
+* narrow griefing with negligible economic effect;
+* non-critical event/log ambiguity;
+* avoidable but non-exploitable complexity;
+* conservative gas or coding-practice concerns with limited security effect.
+
+C4 rule: Low findings may remain when documented and dispositioned.
+
+== Informational
+
+Informational findings do not represent a demonstrated exploitable security defect but may improve clarity, auditability, maintainability, or consistency.
+
+Examples include:
+
+* naming conventions;
+* explicit documentation of intentional timestamp use;
+* documentation of known low-level call rationale.
+
+Informational items do not block C4 but should be recorded when relevant to the audit record.
+
+== Disposition states
+
+Every non-remediated finding should use one of:
+
+* `ACCEPTED_RISK` — retained intentionally with documented rationale;
+* `MITIGATED_OPERATIONALLY` — bounded through deployment/operational controls;
+* `DEFERRED_OUT_OF_SCOPE` — belongs to a separately scoped component and cannot affect the pinned target;
+* `REJECTED_FALSE_POSITIVE` — reviewer documents why the reported path is not reachable/exploitable.
+
+`UNREVIEWED` is not an acceptable disposition for a completed C4 gate.
+
+== Remediation links
+
+If the audit identifies a finding that is fixed in code, C4 evidence must link:
+
+* the finding identifier;
+* remediation commit or pull request;
+* regression test when applicable;
+* reviewer confirmation or re-review reference.
+
+A remediation that changes the pinned contract source invalidates the previous target hash and requires the final audit evidence to bind to the remediated commit.
