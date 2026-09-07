@@ -2,3 +2,7 @@ implementation/core-pilot/target/
 
 __pycache__/
 *.pyc
+
+contracts/evm/out/
+contracts/evm/cache/
+contracts/evm/broadcast/
