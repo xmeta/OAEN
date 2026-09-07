@@ -1,0 +1,81 @@
+{
+  "policy": {
+    "overall_rule": "economic_sustainability AND user_welfare AND market_integrity",
+    "vev_excludes": [
+      "subsidy_inflow",
+      "circular_internal_revenue"
+    ]
+  },
+  "scenarios": [
+    {
+      "activity": {
+        "finalized_revenue": 1000,
+        "gross_activity_volume": 1000
+      },
+      "economic_sustainability": {
+        "external_revenue_ratio": 1.0,
+        "pass": true,
+        "subsidy_dependency_ratio": 0.0,
+        "verified_external_value": 400
+      },
+      "market_integrity": {
+        "circular_commerce_ratio": 0.0,
+        "pass": true
+      },
+      "overall_pass": true,
+      "scenario": "external-demand-baseline",
+      "user_welfare": {
+        "pass": true,
+        "refund_failure_rate": 0.03,
+        "task_utility": 0.82
+      }
+    },
+    {
+      "activity": {
+        "finalized_revenue": 1000,
+        "gross_activity_volume": 1000
+      },
+      "economic_sustainability": {
+        "external_revenue_ratio": 0.05,
+        "pass": false,
+        "subsidy_dependency_ratio": 0.0,
+        "verified_external_value": -300
+      },
+      "market_integrity": {
+        "circular_commerce_ratio": 0.95,
+        "pass": false
+      },
+      "overall_pass": false,
+      "scenario": "closed-cycle-vanity-gmv",
+      "user_welfare": {
+        "pass": true,
+        "refund_failure_rate": 0.05,
+        "task_utility": 0.7
+      }
+    },
+    {
+      "activity": {
+        "finalized_revenue": 1000,
+        "gross_activity_volume": 2000
+      },
+      "economic_sustainability": {
+        "external_revenue_ratio": 0.1,
+        "pass": false,
+        "subsidy_dependency_ratio": 0.909091,
+        "verified_external_value": -350
+      },
+      "market_integrity": {
+        "circular_commerce_ratio": 0.9,
+        "pass": false
+      },
+      "overall_pass": false,
+      "scenario": "subsidy-farming",
+      "user_welfare": {
+        "pass": false,
+        "refund_failure_rate": 0.14,
+        "task_utility": 0.55
+      }
+    }
+  ],
+  "schema": "oaen-core-economics-evidence/1"
+}

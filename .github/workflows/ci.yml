@@ -27,3 +27,11 @@ jobs:
         run: |
           cargo run --quiet --manifest-path implementation/core-pilot/Cargo.toml --bin c1-evidence > /tmp/c1-evidence.json
           diff -u evidence/core-pilot/c1-evidence.json /tmp/c1-evidence.json
+
+      - name: Test economic integrity simulation
+        run: python3 -m unittest tests/test_economics.py
+
+      - name: Regenerate economic evidence
+        run: |
+          python3 simulations/core-pilot/economics.py > /tmp/economics-evidence.json
+          diff -u evidence/core-pilot/economics-evidence.json /tmp/economics-evidence.json
