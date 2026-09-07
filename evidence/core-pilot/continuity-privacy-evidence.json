@@ -1,0 +1,49 @@
+{
+  "checkpoint": {
+    "latest_hash": "494681b712481a75425fc585b1a1d2562a46d7384bf7d35633f89e1d8cde0257",
+    "restored_latest": {
+      "balance_cache": 450,
+      "task_cursor": 14
+    },
+    "rollback_v1": {
+      "balance_cache": 500,
+      "task_cursor": 10
+    }
+  },
+  "dca": {
+    "activation": {
+      "active_capabilities": [
+        "analyze",
+        "read"
+      ],
+      "agent_root_id": "agent-root-01",
+      "continuity_mode": "DISTILLED",
+      "model_id": "model-distilled-3",
+      "runtime_id": "runtime-distilled-7",
+      "service_id": "service-audit-01"
+    },
+    "identity_runtime_model_distinct": true,
+    "qualification_valid_until_epoch": 200
+  },
+  "receipt": {
+    "private_commitment_verified": true,
+    "public": {
+      "epoch": 150,
+      "lineage_commitment": "lineage:abc",
+      "minimal_verification_state": "verified",
+      "private_payload_commitment": "8a0eb750e3fb5faa14cec7d909749e2549db8f0c489dfa76b83f7b6afbbd1e23",
+      "receipt_hash": "dd40b994925bc865fd6cab0d492af80f9ec46b7483429b83f0b9e7d0644474d1",
+      "receipt_type": "Paid Work Receipt",
+      "settlement_commitment": "192bff410d6e1d1f2afdcc429de7262b400fc59a2c7a90e7303bedea090eb125"
+    },
+    "public_sensitive_field_intersection": [],
+    "retention_at_160": "RETAIN_ENCRYPTED",
+    "retention_at_170": "DELETE",
+    "selective_disclosure": {
+      "utility_evidence": {
+        "score": 0.9
+      }
+    }
+  },
+  "schema": "oaen-continuity-privacy-evidence/1"
+}
