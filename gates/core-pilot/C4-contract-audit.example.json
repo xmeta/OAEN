@@ -5,7 +5,9 @@
     "repository": "xmeta/OAEN",
     "commit": null,
     "components": [
-      "contracts/evm/src/OAENPolicyVault.sol"
+      "contracts/evm/src/OAENPolicyVault.sol",
+      "contracts/evm/foundry.toml",
+      "contracts/evm/TOOLCHAIN.lock"
     ],
     "precheck_ref": "evidence/core-pilot/c4-contract-precheck.json",
     "audit_scope_ref": "contracts/evm/AUDIT_SCOPE.adoc",
@@ -15,14 +17,17 @@
   },
   "auditor": {
     "name_or_org": null,
-    "independence_statement": null
+    "independence_statement": null,
+    "qualification_basis": null
   },
   "report_ref": null,
+  "report_sha256": null,
   "findings": {
     "critical_open": null,
     "high_open": null,
     "medium_open": null,
     "low_open": null,
+    "informational_open": null,
     "dispositions_ref": null,
     "remediation_refs": []
   },

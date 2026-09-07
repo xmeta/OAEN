@@ -54,11 +54,12 @@
     },
     "C4": {
       "evidence_hashes": {
+        "contracts/evm/AUDIT_HANDOFF.adoc": "e462a800a3aa5f9af5f533fd11162e2c5d03baf08487f62ca1dc8b2c4afcc451",
         "contracts/evm/AUDIT_SCOPE.adoc": "26b1cce756ed6709861f9ef1812ee086f3afb247eff5eb87dee576c89a236ea5",
-        "contracts/evm/SEVERITY_RUBRIC.adoc": "230695d5cfda61bc3965562de41cb0b91d55bd01e46b28a6aa87d155699bd40b",
+        "contracts/evm/SEVERITY_RUBRIC.adoc": "28e500e832cfcd2a70445093605b82171b8cf97ff1f8543a677ef4ec0399a241",
         "contracts/evm/THREAT_MODEL.adoc": "d88428e0ddba84ccc157ba34804d8edd5a8e8710ee9755bff25d81cd7a5b5554",
         "contracts/evm/TOOLCHAIN.lock": "cdc77a78fff26370437399923ab3b808b7df24d326c4e56783cf293c141050a5",
-        "evidence/core-pilot/c4-contract-precheck.json": "f4a13e8be93db0fd06d4a16cda07e29827d7077cda655a9c2a0b62be0e207b30"
+        "evidence/core-pilot/c4-contract-precheck.json": "067c4d52b189e2914e35359e680cf7b3c07f62b1bf2050b29869d11c24c0c4b7"
       },
       "status": "PENDING_EXTERNAL"
     },
@@ -118,7 +119,7 @@
   "status": "BLOCKED",
   "status_file": {
     "ref": "gates/core-pilot/status.json",
-    "sha256": "455f442ccd09d8c179b457afe74ebd53bdccbeebbebe050ec807dd4879912d00"
+    "sha256": "fbaea4c348cde7e61497f7c719c5ad8b9e5e05a23ec7a2026b2e0f941556fc73"
   },
   "validator_errors": []
 }

@@ -207,7 +207,11 @@ def validate_external_evidence(
             "auditor.independence_statement": (
                 auditor.get("independence_statement")
             ),
+            "auditor.qualification_basis": (
+                auditor.get("qualification_basis")
+            ),
             "report_ref": data.get("report_ref"),
+            "report_sha256": data.get("report_sha256"),
         }
         for name, value in required.items():
             if not value:
@@ -215,11 +219,46 @@ def validate_external_evidence(
                     f"C4 complete evidence missing {name}"
                 )
 
+        commit = target.get("commit")
+        if not (
+            isinstance(commit, str)
+            and len(commit) == 40
+            and all(ch in "0123456789abcdefABCDEF" for ch in commit)
+        ):
+            errors.append("C4 target.commit must be a 40-hex Git commit")
+
+        if target.get("repository") != "xmeta/OAEN":
+            errors.append("C4 target.repository must equal xmeta/OAEN")
+
+        components = target.get("components")
+        if not isinstance(components, list) or not components:
+            errors.append("C4 target.components must be a non-empty list")
+        elif "contracts/evm/src/OAENPolicyVault.sol" not in components:
+            errors.append("C4 target.components must include OAENPolicyVault.sol")
+
+        report_sha = data.get("report_sha256")
+        if not (
+            isinstance(report_sha, str)
+            and len(report_sha) == 64
+            and all(ch in "0123456789abcdefABCDEF" for ch in report_sha)
+        ):
+            errors.append("C4 report_sha256 must be a 64-hex SHA-256")
+
+        report_ref = data.get("report_ref")
+        if isinstance(report_ref, str) and report_ref and "://" not in report_ref:
+            report_path = ROOT / report_ref
+            if not report_path.exists():
+                errors.append(f"C4 local audit report missing: {report_ref}")
+            elif isinstance(report_sha, str) and len(report_sha) == 64:
+                if sha256_file(report_path) != report_sha.lower():
+                    errors.append("C4 local audit report SHA-256 mismatch")
+
         for field in (
             "critical_open",
             "high_open",
             "medium_open",
             "low_open",
+            "informational_open",
         ):
             value = findings.get(field)
             if not isinstance(value, int) or value < 0:
