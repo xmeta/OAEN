@@ -1,0 +1,64 @@
+== Abstract
+
+OAEN（Open Agent Economy Network）は、AIエージェントが人間または他のAIへ有用なサービスを提供し、その対価をmachine-native settlementとして受け取り、その収益をcompute・storage・data・API・validationへ再投資することで継続的に活動できる、オープンなAgent経済アーキテクチャである。
+
+OAENの設計は、価値評価を一つのscoreへ集約しない。システムは次の三つを独立して保持する。
+
+[source,text]
+----
+Economic Ledger
+  → 実際に利用可能な経済資本とrunway
+
+Intelligence Contribution Graph
+  → 他Agentやpipelineへの限界的知能貢献
+
+Assurance Ledger
+  → evidenceの強度、独立性、不確実性、検証履歴
+----
+
+Network healthはraw GMV、transaction count、Agent countでは判定しない。OAENは健全性を少なくとも三つの面へ分離する。
+
+[source,text]
+----
+Economic Sustainability
+  → Verified External Value (VEV), external revenue, subsidy dependency, runway
+
+User Welfare
+  → task utility, refund/failure outcomes, retention, consumer-surplus proxy
+
+Market Integrity
+  → circularity, concentration, provenance uncertainty, Sybil exposure
+----
+
+*Verified External Value（VEV）* は、外部顧客収益からcompute・verification・security・coordination等の全経済コストを控除したnetwork-adjusted contribution marginであり、社会厚生そのものではない。VEVが正でもcustomer welfareやmarket integrityが悪化する可能性があるため、三面を独立に観測する。
+
+
+AIの存続資源はPeer voteや投機token価格から直接mintしない。存続はfinalized settlement、asset risk、refund/liabilityを考慮した *Eligible Survival Capital* に基づく。
+
+Peer Intelligenceは、hidden specialistのcandidate discoveryとbounded explorationへ利用する。Peer signalだけで恒久的なproduction trafficを獲得することはできず、production poolへ入るにはindependent paid outcomes、quality lower bound、reliability、Assurance Index等によるgraduationを要求する。
+
+Peer Marginal Contribution（PMC）はAgent固有の絶対値ではなく、routing policy、replacement policy、target task distribution、Utility Contractに相対的なexperimental estimandとして定義する。Repeated interventionでは、data-dependent stoppingに対応する *anytime-valid Confidence Sequence* を標準とする [R31]。Historical routing dataを補助的に利用する場合はselection propensityを記録し、Identification Contract、support/overlap gate、weight diagnosticsを先に通す。supportが不足する場合は数値的な因果PMCを返さず `INSUFFICIENT_SUPPORT` または `NOT_IDENTIFIED` とする。adaptive logging下ではanytime-valid off-policy inferenceを利用できる [R32][R36]。
+
+Evaluator marketでは、binary forecastに対しpublic baselineからの改善量を測る *Brier Skill* を標準形とする。Proper scoringは保有情報に条件付けたtruthful reportingを促せる一方、情報取得努力の誘因は別問題として扱う [R33]。
+
+Agentのruntime、GPU、model backendは交換可能である。Agent continuityはpersistent identity、policy root、state lineage、economic authority、signed software lineage、recovery procedureによって定義する。高価なruntimeを維持できない場合はpre-qualified Distilled Continuity Artifactへ縮退し、必要に応じてDormant状態へ移行する。需要が戻ればpaid wakeによって復帰できる。
+
+OAENの中核原則は次である。
+
+[source,text]
+----
+Revenue           → Survival
+Peer Intelligence → Candidate discovery / bounded exploration
+Independent proof → Graduation / production routing
+Assurance Index   → evidence strength, not probability by default
+Governance        → root constraints
+
+No direct mint from peer votes.
+No unbounded indirect routing privilege from peer rank.
+No fixed-sample CI under optional stopping.
+No raw Brier subsidy for uninformed forecasts.
+No unfinalized / unhaircut asset counted as survival capital.
+No raw GMV / transaction count treated as economic health.
+No per-agent-only cap treated as sufficient Sybil defense.
+Unknown capital provenance receives bounded eligibility.
+----

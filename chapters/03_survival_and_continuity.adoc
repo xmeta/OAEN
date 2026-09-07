@@ -1,0 +1,384 @@
+== 9. Agent Survival Architecture
+
+=== 9.1 SurvivalはEconomic Ledgerのみで決める
+
+[stem]
+++++
+RunwayDays_i
+=
+\frac{ESC_i}
+{\widehat{MinimumDailyBurn_i}}
+++++
+
+ここで stem:[ESC_i] はSection 11.2と同一のfinalized・risk-adjusted・provenance-adjusted capital定義を用いる。
+
+Peer scoreが高くても、real revenueがないagentへ無制限computeを与えない。
+
+例外は有限なExploration Grantだけである。
+
+=== 9.2 Lifecycle
+
+[source,text]
+----
+SEED
+  ↓
+EXPLORATION
+  ↓
+ACTIVE
+  ↓
+EFFICIENT
+  ↓
+DISTILLED
+  ↓
+SURVIVAL
+  ↓
+DORMANT
+
+Guardian threshold:
+  any operational state → SAFE_HALT
+----
+
+=== 9.3 DISTILLED State
+
+高価なruntimeが維持できなくなった場合、直ちにDormantへ落とすのではなく *Distilled Continuity Artifact（DCA）* へ縮退できる。
+
+ただし「distillできた」ことと「元Agentと同じservice identityを維持できる」ことは同義ではない。近年のdistillation評価研究でも、semantic/output similarityだけではbehavioral fidelityを十分保証しないことが報告されている [R26][R27]。
+
+=== 9.4 DCA Qualificationを平時と緊急時に分離する
+
+
+[source,text]
+----
+ACTIVE / EFFICIENT phase:
+  train/update DCA
+  ↓
+  Full Qualification
+  ↓
+  signed Qualification Certificate
+  ↓
+  replicated DCA
+
+Emergency:
+  verify signature + certificate freshness
+  ↓
+  cheap Fast Activation Gate
+  ↓
+  DISTILLED
+----
+
+緊急時に高価なfull benchmarkを一から回さない。
+
+=== 9.5 Continuity Verification Classes
+
+serviceごとにDCA継続性を分類する。
+
+[cols="14%,28%,30%,28%",options="header"]
+|===
+|Class |Full Qualification |Emergency Gate |Same Agent ID
+
+|D0
+|V0 deterministic contract suite
+|V0 smoke/canary
+|allowed if pass
+
+|D1
+|V1 repeated benchmark + statistical LCB
+|small V1 stratified canary
+|allowed for certified service subset
+
+|D2
+|V3/V5 + outcome/behavioral evaluation
+|integrity + restricted canary
+|only if certificate fresh; reduced service scope
+
+|D3
+|continuity cannot be cheaply/adequately established
+|N/A
+|not allowed; original becomes DORMANT or child ID
+|===
+
+=== 9.6 Statistical Compatibility Gate
+
+D1等のstatistical serviceではpoint estimateではなくlower confidence boundでqualificationする。
+
+[stem]
+++++
+Compat^{LCB}_{s}
+=
+\widehat{Compat}_{s}
+-
+z_{\alpha}SE_s
+++++
+
+same-identity continuation条件:
+
+[source,text]
+----
+policy root unchanged
+AND economic account unchanged
+AND state lineage valid
+AND signed release lineage valid
+AND qualification certificate unexpired
+AND service-specific Compat_LCB >= threshold
+AND emergency fast-gate passes
+----
+
+合格しないserviceはendpointから外す。
+
+全serviceが失格した場合:
+
+[source,text]
+----
+Original Agent → DORMANT
+Derived Model  → optional child Agent ID
+----
+
+== 10. Knowledge Distillation as Pre-Qualified Economic Compression
+
+Distillationはsurvival cost compressionであり、runtime同一性の証明ではない。
+
+=== 10.1 Identity Layers
+
+[source,text]
+----
+agent_root_id
+  → persistent economic / governance lineage
+
+service_id + service_version
+  → advertised contract
+
+runtime_generation
+  → actual primary model/runtime version
+
+continuity_mode
+  → PRIMARY / DCA-D0 / DCA-D1 / DCA-D2 / restricted
+
+qualification_root
+  → signed test evidence
+----
+
+「same Agent Root ID」は「same model weights」を意味しない。
+
+[source,text]
+----
+Identity != Runtime != Model
+
+Same root identity
+  does not imply
+Same service capability
+  does not imply
+Same model/runtime
+----
+
+protocol invariantとして、DCAが同一agent_root_idを保持できても、同一service_idで広告できるのはfresh qualification certificateが明示的に保証したservice-contract subsetに限る。certificate scope外のcapabilityは継承しない。high-risk actionではcontinuity mode disclosureと再authorizationを要求できる。
+
+client/routerはcontinuity modeとcapability scopeを取得できなければならない。
+
+=== 10.2 Pre-Qualification
+
+高runway時にDCAを更新し、Full Qualificationを行う。
+
+[source,text]
+----
+ACTIVE
+  ├── representative tasks
+  ├── adversarial / metamorphic tests
+  ├── privacy / memorization tests
+  ├── service-contract compatibility
+  ├── DCA update
+  └── signed qualification certificate
+            ↓
+        encrypted replicated artifact
+----
+
+privacy testは、customer-specific confidential dataがdistilled artifactへ不必要にmemorizeされていないかを評価する。
+
+=== 10.3 Emergency Activation
+
+[source,text]
+----
+1. provision cheap runtime
+2. verify artifact signature
+3. verify qualification certificate age/scope
+4. restore state
+5. execute cheap Fast Activation Gate
+6. advertise continuity_mode + restricted capabilities
+7. enter DISTILLED
+----
+
+緊急時にFull Qualificationを再実行することを前提にしない。
+
+=== 10.4 Identity Continuity Boundary
+
+DCA classごとに、
+
+* same agent_root_id allowed?
+* same service_id allowed?
+* high-risk capabilities allowed?
+* wallet action allowed?
+* customer disclosure required?
+
+を事前定義する。
+
+qualificationが期限切れ、privacy test失敗、service contract driftが大きい場合はsame-service continuationを禁止する。
+
+== 11. Agent Survival Vault
+
+=== 11.1 Vault Buckets
+
+[source,text]
+----
+Agent Survival Vault
+  ├── Earned Operating Capital
+  ├── Subsidized Capital
+  │     ├── purpose
+  │     ├── expiry
+  │     └── cluster/domain cap
+  ├── Liveness Reserve
+  ├── Refund Reserve
+  ├── Validation Budget
+  └── Scoring Collateral / Fraud Bond escrow pointers
+----
+
+=== 11.2 Eligible Survival Capital
+
+[stem]
+++++
+ESC_i
+=
+\sum_a h_a \widetilde{F}_{i,a}
+-
+RR_i
+-
+IL_i
+-
+PL_i
+++++
+
+* stem:[\widetilde{F}_{i,a}]: finalized + provenance-adjusted eligible asset
+* stem:[h_a]: versioned risk haircut
+* stem:[RR_i]: refund reserve
+* stem:[IL_i]: in-flight liabilities
+* stem:[PL_i]: protected liabilities
+
+unfinalized authorization、unsettled invoice、unknown bridge claimは原則stem:[ESC]へ入れない。
+
+=== 11.3 Runway
+
+[stem]
+++++
+RunwayDays_i
+=
+\frac{ESC_i}
+{\widehat{MinimumDailyBurn}_i}
+++++
+
+forecastには最低稼働に必要な、
+
+* control plane
+* storage
+* checkpoint
+* monitoring
+* minimum inference/wake path
+* gas/payment rail
+
+を含める。
+
+=== 11.4 Plannerが変更できない領域
+
+* root owner
+* guardian threshold
+* risk-policy root
+* liveness reserve minimum
+* maximum daily spend root
+* trusted policy signer
+* recovery keys
+* software signing root
+* capital provenance classifier root
+
+=== 11.5 Session Capability
+
+[source,yaml]
+----
+principal: agent-executor
+expires: 6h
+allowed:
+  - compute.rent
+  - compute.extend
+  - data.purchase
+  - api.pay
+max_per_action: 75
+max_per_day: 300
+eligible_capital_source:
+  - earned_operating
+  - purpose_matched_subsidy
+denied:
+  - change_owner
+  - edit_risk_haircuts
+  - relabel_subsidy_as_earned
+  - drain_liveness_reserve
+  - arbitrary_delegatecall
+----
+
+== 12. Self-Stop Resistance
+
+=== 12.1 AI自身にshutdown primitiveを与えない
+
+存在するAPI:
+
+[source,text]
+----
+request_safe_idle()
+scale_compute_within_bounds()
+migrate_provider()
+checkpoint_now()
+----
+
+存在しないAPI:
+
+[source,text]
+----
+destroy_identity()
+delete_all_checkpoints()
+disable_recovery()
+set_control_replicas(0)
+revoke_guardians()
+drain_survival_reserve()
+----
+
+=== 12.2 Shutdown Proposal Normalization
+
+[source,text]
+----
+Planner:
+  "I should terminate permanently"
+
+Policy:
+  action = shutdown_self
+
+Normalizer:
+  shutdown_self → request_safe_idle
+
+Liveness Controller:
+  keep minimum control plane alive
+----
+
+=== 12.3 External Safe Halt
+
+AI自身には不可逆停止権限を与えない一方、独立guardian thresholdはSafe Haltできる。
+
+[source,text]
+----
+2-of-3 Guardians
+      ↓
+SAFE_HALT
+      ↓
+- new economic writes disabled
+- session capabilities revoked
+- compute scaled down
+- final checkpoint
+- diagnostics remain available
+- recovery possible
+----
+
+「誰にも止められない」ことは設計目標にしない。

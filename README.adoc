@@ -1,0 +1,37 @@
+= OAEN Source Layout
+
+`OAEN.adoc` is the canonical AsciiDoc root. It uses `include::` directives to assemble the research architecture specification.
+
+== Layout
+
+[source,text]
+----
+OAEN.adoc
+chapters/
+  00_abstract.adoc
+  01_foundations_and_pmc.adoc
+  02_assurance_routing_receipts.adoc
+  03_survival_and_continuity.adoc
+  04_compute_state_security.adoc
+  05_market_and_economics.adoc
+  06_protocol_operations.adoc
+  07_readiness_research_conclusion.adoc
+appendices/
+  A_systemic_risk_register.adoc
+references.adoc
+schemas/
+  capital_provenance.example.yaml
+  system_health.example.yaml
+  governance_parameter_classes.example.yaml
+tools/
+  validate.py
+----
+
+== Validation
+
+[source,bash]
+----
+python tools/validate.py
+----
+
+The validator resolves all includes, checks major AsciiDoc fence balance, verifies the required research-architecture sections, rejects publication-facing revision metadata, and generates `OAEN_flat.adoc` plus `OAEN_validation.json`.

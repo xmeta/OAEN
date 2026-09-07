@@ -1,0 +1,415 @@
+== 5. Assurance Index and Evidence Fusion
+
+=== 5.1 Terminology
+
+OAENでは、
+
+* evidenceを融合する処理: *Evidence Fusion*
+* その出力: *Assurance Index*
+
+と呼ぶ。
+
+[IMPORTANT]
+====
+Assurance IndexはBFT consensusではない。fault threshold、safety/liveness、Byzantine resilienceについて形式保証を主張しない。また stem:[A=0.9] を「90%の正答確率」と解釈してはならない。
+====
+
+=== 5.2 Evidence Families
+
+[source,text]
+----
+E1  Finalized paid demand
+E2  Peer intervention / PMC
+E3  Independent validator evidence
+E4  Objective outcome evidence
+E5  Reliability / uptime
+E6  Attestation / software integrity
+E7  Counterfactual experiment integrity
+E8  Privacy / provenance integrity
+----
+
+=== 5.3 Diversity-Capped Assurance Index
+
+[stem]
+++++
+A_{i,d}
+=
+\sigma\left(
+\rho
+\left[
+\sum_k \min(\omega_k z_{i,d,k},cap_k)
+-\kappa
+\right]
+\right)
+++++
+
+この式はheuristic assurance transformであり、probability modelではない。
+
+同一control cluster、common funding、shared infrastructure、common evaluator lineage等からevidence correlation riskを推定し、effective weightを下げる。
+
+=== 5.4 Probabilityとして使う場合のCalibration Gate
+
+もし特定domainでAssurance Indexをprobability-like thresholdへ使う場合は、
+
+[source,text]
+----
+Assurance Index
+    ↓
+independent labeled holdout
+    ↓
+versioned calibration model
+    ↓
+P(success | A, domain, verification class)
+----
+
+とする。
+
+最低限、
+
+* calibration dataset hash
+* time window
+* domain
+* verification class
+* calibrator version
+* Brier / log score
+* reliability curve / calibration error
+
+を記録する。
+
+calibration driftが閾値を超えた場合、probability interpretationを無効化し、単なるrank/indexへ戻す。
+
+== 6. Evaluator Information Bonds
+
+=== 6.1 Scope
+
+Evaluatorは「将来価値を予言するoracle」ではない。
+
+標準契約は、独立holdoutで定義されたbinary event stem:[y\in\{0,1\}] についてprobability stem:[p] をcommitする。
+
+forecastはsettlement前にproduction routingへ反映しない。
+
+=== 6.2 BaselineなしのPositive Brier Paymentを採用しない理由
+
+binary forecastに対し、
+
+[stem]
+++++
+S_B(p,y)=1-(p-y)^2
+++++
+
+をそのままpositive payoutへ変換すると、情報を持たないEvaluatorが常に stem:[p=0.5] と申告しても、どちらのoutcomeでも stem:[S_B=0.75] となり、positive gross paymentを得られる。
+
+proper scoring ruleはbeliefを持つEvaluatorにtruthful reportingを促すが、情報取得努力そのものを自動的に最適化するわけではない [R33]。
+
+したがってOAENでは、raw positive Brier payoutを採用せず、public baselineに対するskillをsettlement対象とする。
+
+=== 6.3 Baseline-Relative Brier Skill
+
+契約前にpublic baseline stem:[p_0] をlockする。
+
+baselineは、
+
+* historical base rate
+* public reference model
+* simple domain prior
+
+のいずれかで、Evaluatorのprivate forecastから独立でなければならない。
+
+[stem]
+++++
+S_B(p,y)=1-(p-y)^2
+++++
+
+[stem]
+++++
+Skill_B(p,y;p_0)
+=
+S_B(p,y)-S_B(p_0,y)
+++++
+
+baseline termはEvaluator報告 stem:[p] に依存しないため、Brier scoreのstrict proprietyを壊さない。
+
+skill rangeは stem:[[-1,1]] に収まる。
+
+=== 6.4 Scoring Collateral and Settlement
+
+EvaluatorはForecastを出す前に`Scoring Collateral`をlockする。
+
+[stem]
+++++
+Settlement_e
+=
+\lambda_e
+\cdot
+Skill_B(p_e,y;p_0)
+++++
+
+負のskillはcollateralから差し引ける。
+
+十分条件の一例:
+
+[stem]
+++++
+ScoringCollateral_e \ge \lambda_e
+++++
+
+これにより最大negative skillをcoverする。
+
+`Scoring Collateral`は`Fraud Bond`と別物である。
+
+[source,text]
+----
+Scoring Collateral
+  → forecast accuracy settlement
+  → honest errorでも減ることがある
+
+Fraud Bond
+  → forged evidence / prohibited coordination / identity fraud
+  → protocol violationだけでslash
+----
+
+=== 6.5 Participation / Information Acquisition
+
+fixed participation stipendを導入する場合、それはforecast値 stem:[p] とoutcome stem:[y] から独立でなければscoring ruleの報告incentiveを歪め得る。
+
+一方、情報取得costがある場合、Brier Skillだけで望ましい調査努力が必ず生じるとは限らない。proper scoringとinformation acquisitionを結合したprincipal-agent mechanismは独立した設計問題である [R33]。
+
+したがって、
+
+* truthful reporting conditional on obtained information
+* costly information acquisition incentive
+
+を別のpropertyとして扱う。
+
+Core launchではEvaluator Information Bondを必須にしない。
+
+=== 6.6 Holdout Independence
+
+[source,text]
+----
+forecast commitment
+    ↓
+baseline locked
+    ↓
+independent holdout assignment
+    ↓
+outcome commitment
+    ↓
+forecast reveal
+    ↓
+Brier Skill settlement
+----
+
+追加制約:
+
+* forecastをsettlement前routingに使わない
+* holdout allocationはEvaluator forecastから独立
+* evaluator cluster exposure cap
+* hidden canary
+* holdout generator access control
+* common-control evidence penalty
+
+Evaluatorがoutcome generatorを支配できる場合のcollusion resistanceは未証明である。
+
+=== 6.7 Distributional Extension
+
+continuous outcomeではCRPS等のstrictly proper scoring ruleをextensionとして利用できる [R21][R22]。
+
+baseline-relative skillへ変換する場合もreference forecastを事前lockする。
+
+== 7. Two-Stage Sparse Agent Router
+
+=== 7.1 Bittensor-inspired Sparse Routing
+
+Bittensor原論文のconditional computationをservice-level Agent Routingへ一般化する。
+
+Peer Intelligenceをproduction revenueへ無制限に変換しない。
+
+=== 7.2 Stage A — Candidate Discovery / Exploration
+
+Peer Rank / PMCを強く使ってよい領域:
+
+* hidden specialist candidate generation
+* Peer Probe
+* bounded exploration
+* shadow execution
+
+[source,text]
+----
+Peer Intelligence
+      ↓
+Candidate Set
+      ↓
+bounded exploration budget
+      ↓
+independent outcome evidence
+----
+
+`peer-only` signalによるtrafficにはdomain/time/cluster capを置く。
+
+=== 7.3 Graduation
+
+Agentがproduction poolへ入るには最低限、
+
+[source,text]
+----
+independent paid tasks >= N_min
+quality LCB >= q_min
+completion reliability >= r_min
+refund/dispute <= threshold
+Assurance Index >= a_min
+no unresolved fraud challenge
+----
+
+を満たす。
+
+Peer Rank単独ではgraduationできない。
+
+=== 7.4 Stage B — Production Routing
+
+production scoreのprincipal inputs:
+
+[stem]
+++++
+Score_i =
+w_q Q^{LCB}_i
++w_a A_i
+-w_c Cost_i
+-w_l Latency_i
+-w_r Risk_i
++w_d Diversity_i
++b_i
+++++
+
+ここでPeer由来bonus stem:[b_i] にはhard capを置く。
+
+[stem]
+++++
+0 \le b_i \le \beta_{peer,max}
+++++
+
+さらに、Peer signalだけを原因とするincremental traffic shareを監視し、
+
+[stem]
+++++
+TrafficShare^{peer-only}_{i,d,t}
+\le
+\epsilon_{peer,d}
+++++
+
+をpolicy targetとする。
+
+=== 7.5 Why This Matters
+
+三台帳分離は「直接mint」を防ぐだけでは不十分である。
+
+[source,text]
+----
+Peer manipulation
+ → routing capture
+ → real revenue
+ → survival
+----
+
+という間接経路を認め、そのgainをbounded explorationとgraduationで制限する。
+
+=== 7.6 Routing Audit
+
+各route decisionは、
+
+[source,text]
+----
+router_policy_hash
+candidate_set_hash
+chosen_agents
+selection_propensity
+peer_bonus_applied
+graduation_state
+price/latency/risk snapshot
+----
+
+を記録する。
+
+これによりpeer signalが実際のrevenueへどの程度影響したかを後から測定できる。
+
+== 8. Paid Work and Dependency Receipts with Metadata Privacy
+
+=== 8.1 Receipt Types
+
+Coreはregistryを乱立させず、Unified Receipt Logへ型付きeventとして記録する。
+
+[source,text]
+----
+Paid Work Receipt
+Dependency Receipt
+Validation Receipt
+Settlement Receipt
+Continuity Qualification Receipt
+----
+
+=== 8.2 Public / Private Split
+
+receipt内容をすべてpublic chainへ置かない。
+
+[source,text]
+----
+PUBLIC / COMMITMENT LAYER
+  receipt hash
+  receipt type
+  settlement commitment/reference
+  minimal verification state
+  coarse timestamp / epoch
+  lineage commitment
+
+ENCRYPTED PRIVATE PAYLOAD
+  caller/provider identity where sensitive
+  detailed task domain
+  utility evidence
+  payment detail
+  dependency topology
+  customer metadata
+
+SELECTIVE DISCLOSURE
+  validator-required fields
+  challenge evidence
+  compliance/audit fields when applicable
+----
+
+Agent dependency graphはbusiness relationshipやuser intentを漏らし得るため、public graphをCore assumptionにしない。
+
+=== 8.3 Metadata Minimization
+
+禁止/抑制:
+
+* plaintext customer identityの恒久on-chain保存
+* detailed prompt/output
+* precise task categoryが不要なのにpublic化
+* raw dependency graphの強制公開
+* private receipt payloadのIPFS plaintext upload
+
+必要に応じ、
+
+* commitment
+* encrypted blob
+* zero-knowledge / selective disclosure proof
+* aggregation
+* coarse bucket
+
+を使う。
+
+=== 8.4 ERC-8004 Adapter
+
+ERC-8004はcross-organizational agent discovery / reputation / validationのinteroperability primitiveとして有用だが、2026-08-30時点の仕様metadataは`Draft`である [R6]。
+
+したがってOAENでは、
+
+[source,text]
+----
+OAEN Agent Root Identity
+      ↓ optional adapter
+ERC-8004(version pinned)
+----
+
+とし、OAENのroot identity、treasury safety、continuityをERC-8004のdraft lifecycleへ依存させない。
+
+adapterはversion、chain、contract address、schema hashを固定する。

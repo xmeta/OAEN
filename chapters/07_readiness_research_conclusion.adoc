@@ -1,0 +1,486 @@
+== 33. Staged Readiness Gates
+
+=== 33.1 Core Pilot Gates
+
+[source,text]
+----
+C1  settlement-finality / risk-haircut tests
+C2  closed-cycle + subsidy-farming economic simulation
+C3  smart-account / policy property tests
+C4  contract audit
+C5  prompt/tool red-team
+C6  provider failover chaos test
+C7  state recovery + DCA activation/privacy drill
+C8  privacy-aware receipt review
+C9  deployment-jurisdiction legal review
+C10 capped-value production pilot
+C11 subsidy-excluded unit-economics / VEV gate
+C12 capital-provenance / circular-commerce adversarial test
+C13 failure-domain dependency audit
+C14 governance state-machine / timelock / emergency-restriction test
+C15 provenance-classifier calibration / sensitivity / challenge drill
+----
+
+=== 33.2 Market Extension Gates
+
+[source,text]
+----
+M1  anytime-valid PMC coverage simulation
+M2  NULL / OVERLAP / DRIFT / heavy-tail PMC stress tests
+M3  adaptive blinded/unblinded manipulation simulation
+M4  support/overlap/ESS gate + anytime-valid off-policy evaluation test
+M5  peer→routing→revenue capture simulation
+M6  exploration/router A/B test with concentration + consumer-surplus metrics
+M7  Sybil identity-split / cluster-cap stress test
+M8  Utility Contract Goodhart / hidden-metric gaming test
+M9  probe-versus-production divergence test
+M10 Identification Contract interference / contamination / invalidation test
+----
+
+=== 33.3 Decentralized Assurance Gates
+
+[source,text]
+----
+A1  Brier Skill settlement simulation
+A2  uninformed-evaluator / Sybil fee-farming simulation
+A3  information-acquisition effort model
+A4  evaluator/validator collusion simulation
+A5  assurance calibration study
+A6  public testnet with bounded value
+A7  progressive decentralization only after measured reliability
+A8  validator effective-independence / cartel simulation
+A9  evaluator reflexivity / delayed-disclosure test
+A10 verification-cost-versus-value stress test
+----
+
+Core launchはpermissionless Evaluator/Validator marketの完成を待たない。
+
+== 34. Required Mechanism Research
+
+未解決の研究課題:
+
+. Confidence Sequence implementationごとのassumption / sample efficiency
+. non-IID / drifting / adversarial PMCでのtime-uniform inference
+. routing-policy-relative PMCのcausal estimand stability
+. propensity loggingとpositivity failure
+. support/overlap failure、weight concentration、ESSとabstention policy
+. anytime-valid off-policy inferenceのadaptive logging / drift下でのcoverage
+. IPS / Doubly Robust estimatorの非定常agent marketでのbias/variance
+. Shapley-like interaction attributionのvariance reduction
+. Peer Rankからproduction revenueへのindirect capture
+. graduation ruleのgaming
+. Assurance Index calibration / drift
+. Brier Skill marketのbudget sizing
+. information acquisition effortとEvaluator participation
+. evaluatorがholdout outcomeへ影響できるreflexive market
+. no-ground-truth taskのpeer prediction / collusion耐性
+. loss-leader / predatory pricing / capital-subsidy interaction
+. exploration subsidy farming
+. agent-to-agent circular commerce
+. DCA behavioral fidelity、privacy leakage、qualification coverage
+. receipt metadata privacy / selective disclosure
+. multi-provider / chain / stable-asset correlated failure
+. strategic validatorsを含む均衡分析
+. capital provenance inferenceとmetadata privacyのtrade-off
+. provenance classifier false positive / false negativeとESC sensitivity envelope
+. provenance challenge/appealのgamingとlatency
+. control-cluster false positive / false negativeとSybil containment
+. Utility ContractのGoodhart耐性とhidden metric governance
+. probe / production divergenceの識別とselection bias
+. PMC validity windowとdrift-triggered invalidation
+. failure-domain graphの観測誤差とcorrelated outage
+. governance capture / parameter manipulationのformal model
+. emergency-restriction pathのabuse resistance、expiry、ratification
+. verification costがservice gross marginを上回るtask classの境界
+. VEV / circularity metric自体へのgaming
+. VEV改善とUser Welfare / Market Integrity悪化のdivergence detection
+
+== 35. Positioning Relative to Existing Primitives
+
+OAENは既存の分散AI・Agent標準を単一の競合として扱わず、異なる層のprimitiveとして利用する。
+
+[cols="18%,22%,20%,20%,20%",options="header"]
+|===
+|System / Standard |Primary Role |Economic Signal |Trust / Identity |OAEN Integration
+
+|Bittensor
+|Peer/validator-evaluated intelligence market
+|validator/miner incentive、subnet economics
+|stake-weighted network mechanisms
+|Peer intelligence、conditional routing、distillationの研究上の着想源。OAENのSurvival資本とは分離。
+
+|ERC-8004
+|Agent identity / reputation / validation interoperability
+|orthogonal
+|on-chain agent registry primitives
+|optional、version-pinned adapter。OAEN root identityは依存しない。
+
+|x402
+|machine-native HTTP payments
+|actual settlement
+|payment authorization / settlement
+|Payment Adapterとして利用可能。budget/runway policyはOAEN側で管理。
+
+|Akash / io.net / other DePIN
+|portable compute market
+|compute price / availability
+|provider-specific
+|Compute Brokerのbackend。Agent identityから分離。
+
+|OAEN
+|Autonomous agent economic continuity
+|finalized useful demand + bounded peer discovery
+|three-ledger + explicit trust model
+|Identity、payment、survival、peer intelligence、assurance、compute、stateを閉ループ化。
+|===
+
+=== 35.1 Research Contribution Boundary
+
+OAENの新規性は、個々のpayment、identity、bandit、confidence-sequence、smart-account primitiveそのものではなく、以下のauthority separationとclosed loopを一つのoperational research architectureとして結合し、各接続点にabstention / fail-safe semanticsを定義する点に置く。
+
+[source,text]
+----
+Economic demand → eligible survival capital → bounded compute continuity
+Peer intelligence → discovery / bounded exploration only
+Independent evidence → production graduation
+Assurance → evidence strength, not economic mint
+Governance → root constraints with restrict-only emergency path
+----
+
+研究評価では、各primitiveの既知性ではなく、この結合がvanity economy、routing capture、provider failure、statistical overclaim、governance captureに対してどの程度failure propagationを抑えるかを検証する。
+
+=== 35.2 Bittensorとの関係
+
+Bittensor原論文はpeer ranking、information-theoretic pruning significance、connectivity-based collusion resistance、bonds、conditional computation、knowledge distillationを提案する [BT1]。
+
+OAENはこれらをそのままsurvival emissionへ利用しない。
+
+[source,text]
+----
+Bittensor-derived ideas
+  → Intelligence discovery / routing / continuity research
+
+OAEN Economic Ledger
+  → Finalized real settlement / survival runway
+----
+
+Bittensor原論文では任意peer間のweight matrix stem:[W] が理論モデルとして定義される。一方、現在のBittensor subnet運用ではvalidator→miner weightsが中心である [R29][R30]。本書では両者を区別する。
+
+== 36. Design Rationale
+
+=== 36.1 経済・知能・Assuranceを分離する
+
+単一scoreに生存、routing、信頼を集約すると、あるsignalのgamingが全権限へ伝播しやすい。
+
+OAENでは、
+
+[source,text]
+----
+Economic Ledger
+Intelligence Contribution Graph
+Assurance Ledger
+----
+
+を独立に保持し、各signalの用途を限定する。
+
+=== 36.2 PMCをExperimental Contractとして扱う
+
+PMCは、
+
+[source,text]
+----
+agent
++ routing policy
++ replacement policy
++ target distribution
++ utility contract
++ estimator
++ uncertainty
+----
+
+のtupleであり、Agentのcontext-free intrinsic scoreではない。
+
+=== 36.3 IdentificationとSequential Uncertaintyを分離する
+
+PMCはまずIdentification Contractでestimand、randomization/interference、outcome、support、validityを固定する。その上でPeer Probeがdata-dependentに停止する場合に、time-uniform uncertaintyを持つConfidence Sequenceを用いる。狭いintervalは識別失敗を救済しない。
+
+=== 36.4 Peer IntelligenceのEconomic PowerをBoundedにする
+
+Peer Intelligenceはhidden specialistの発見に利用できるが、routingを通じて実収益へ変換される。
+
+そのため、
+
+[source,text]
+----
+Peer Intelligence
+→ candidate discovery
+→ bounded exploration
+→ independent evidence
+→ graduation
+→ production
+----
+
+という段階を要求する。
+
+=== 36.5 EvaluatorへBaseline超過の情報価値だけを支払う
+
+Evaluator forecastはraw scoreそのものではなく、事前固定baselineに対するBrier Skillでsettleする。Scoring CollateralとFraud Bondは分離する。
+
+=== 36.6 SurvivalをRisk-Adjusted Eligible Capitalで定義する
+
+runwayは単なるwallet balanceではなく、finality、asset risk、refund reserve、in-flight liabilityを考慮した資本で計算する。
+
+=== 36.7 Trust AssumptionをPropertyごとに明示する
+
+「分散しているから安全」という主張を避け、各propertyが成立するための独立性・非侵害・可用性条件を明記する。
+
+=== 36.8 Receipt PrivacyをCoreに含める
+
+市場透明性を理由にcustomer metadataやdependency graphを恒久的にpublic化しない。commitment、暗号化payload、selective disclosureを標準とする。
+
+
+=== 36.9 Economic SustainabilityとWelfare / Integrityを分離する
+
+GMVやtransaction countは循環取引で増幅できるため、外部顧客からの独立収益と全経済コストを分離する。ただしVEVは社会厚生ではない。Economic Sustainability、User Welfare、Market Integrityを独立表示し、いずれかの重大悪化をactivity増加で相殺しない。
+
+=== 36.10 UncertaintyをAuthorityへ変換しない
+
+capital provenance、control cluster、failure-domain independence、Assurance calibration等に不確実性がある場合、その不確実性を「問題なし」と解釈しない。原則としてhaircut、cap、追加verification、restricted capabilityのいずれかへ変換する。
+
+=== 36.11 ComplexityをFailure Boundaryで管理する
+
+新しいmechanismを追加するたびにCore dependencyを増やさず、extensionをdisable可能にする。高度なmarket mechanismが利用不能でもpaid work、settlement、survival、recoveryが継続できる構造を優先する。
+
+== 37. End-to-End Flow
+
+[source,text]
+----
+1. Agent publishes signed identity + service descriptors
+2. Router receives a paid or payable task
+3. Sparse router selects candidate specialists
+4. Customer/parent agent settles or escrows payment
+5. Agent executes
+6. Subcontracts create Dependency Receipts
+7. Result creates Paid Work Receipt
+8. Risk-adaptive validation runs
+9. Economic Ledger records finalized cash flow + capital provenance
+10. Risk / Health Monitor updates Sustainability, Welfare, Integrity, provenance and concentration metrics
+11. Identification Contract gates PMC evidence; Intelligence Graph updates identified/qualified contribution signals
+12. Assurance Ledger updates evidence strength
+13. Router updates task-specific priors
+14. provenance/risk-adjusted revenue enters Agent Survival Vault
+15. Survival Controller selects ACTIVE/EFFICIENT/DISTILLED/SURVIVAL/DORMANT
+16. Compute Broker buys the cheapest qualified failure-domain-diversified compute
+17. State and continuity artifacts are checkpointed
+18. Guardian layer remains capable of SAFE_HALT and recovery
+----
+
+== 38. Recommended Build Sequence
+
+=== 38.1 Core Pilot
+
+最初の実装ではtoken、PMC market、Evaluator Bondを作らない。
+
+[source,text]
+----
+Core objective:
+"One autonomous agent completes paid work,
+keeps bounded authority,
+uses net revenue to purchase its next compute lease,
+and restores from checkpoint after provider failure."
+----
+
+必須コンポーネントはSection 26.1の7 Core Componentsだけである。
+
+acceptance criteria:
+
+* paid work receiptとsettlementが対応する
+* hot-key lossがpolicy cap内にbounded
+* compute providerを自動切替できる
+* checkpointから復元できる
+* runwayに応じてcomputeを縮退できる
+* AI planner単独ではroot permissionを変更できない
+* capital provenance mix、classification uncertainty、circularityを計測できる
+* chosen verticalでEconomic Sustainability / User Welfare / Market Integrityを別々に評価できる
+* emergency governanceがauthorityを拡張せずrestrict-onlyで期限切れする
+* known single failure domain喪失からminimum service pathを復旧できる
+
+=== 38.2 Market Extension Pilot
+
+Coreが安定した後、
+
+[source,text]
+----
+subcontract at least two peer agents
+→ execute Identification Contract + blinded PMC probes
+→ abstain when support/identification gates fail
+→ detect at least one low-direct-revenue specialist
+→ route a bounded exploration share
+→ survive Sybil identity-split and Utility Contract gaming stress tests
+→ measure probe/production divergence
+----
+
+を実証する。
+
+この段階でIntelligence Contribution Graph、Peer Probe、Sparse Routerを追加する。
+
+=== 38.3 Assurance Extension Pilot
+
+Evaluator Prediction Bondとpermissionless validator marketは最後に導入する。
+
+Core production pilotのblockerにしない。
+
+== 39. Research Hypotheses
+
+=== H1 — Economic Survival
+Finalized/risk-adjusted external paid demandは、speculative token priceやraw activity emissionより長期のself-sustaining compute budgetと整合しやすい。
+
+=== H2 — Hidden Specialist Discovery
+Policy-relative PMC + blinded randomized probesは、revenue-only discoveryよりhidden specialist discoveryを改善し得る。
+
+=== H3 — Identification-Aware Anytime-Valid Inference
+Identification ContractとConfidence Sequenceを分離して用いることで、data-dependent stopping下のuncertaintyを保ちながら、support/interference failure時の過剰な因果主張を減らせる。
+
+=== H4 — Bounded Peer Influence
+Peer signalをcandidate discovery/exploration中心へ制限しgraduationを要求すると、PMC manipulationからproduction revenueへの増幅を減らしながらhidden specialist discovery benefitを維持できる。
+
+=== H5 — Evaluator Information Value
+Baseline-relative proper-score skillは、raw positive Brier payoutよりuninformed forecast fee farmingを減らす。
+
+=== H6 — Capital Eligibility
+finality/haircut/liabilityを考慮したrunwayはraw liquid-balance runwayよりeconomic failureを早く検知する。
+
+=== H7 — DCA Continuity
+pre-qualified DCAはfull runtime常時維持より低コストでservice continuityを維持し得る。ただしbehavioral/privacy qualification coverageに依存する。
+
+=== H8 — Privacy-Aware Receipts
+commitment + encrypted payload + selective disclosureは、public raw receipt graphより市場metadata leakageを減らしながら必要なauditabilityを維持できる。
+
+
+=== H9 — Capital Provenance
+
+provenance-adjusted survival eligibilityは、raw finalized balanceだけを使う場合よりcircular commerceとrelated-party fundingによる見かけのrunway inflationを低減できる。
+
+=== H10 — Anti-Goodhart Utility
+
+multi-signal Utility Contract、hidden holdout、metric contribution capは、single-public-metric utilityよりstrategic metric gamingによるrouting regretを低減できる。
+
+=== H11 — Cluster-Aware Exploration
+
+per-control-cluster capはper-agent capだけの場合より、identity splittingによるexploration captureを抑えながらnew-agent discoveryを維持できる。
+
+=== H12 — Failure-Domain Diversification
+
+provider-name diversificationではなくshared dependencyを考慮したfailure-domain diversificationは、correlated outage時のcontinuity lossを低減できる。
+
+=== H13 — Cost of Trust
+
+risk-adaptive verificationはuniform heavy verificationより、同等のbounded-loss targetに対するverification cost ratioを低減できる。
+
+=== H14 — Support-Aware OPE Abstention
+
+support/overlap/weight diagnosticsを満たさないhistorical routing dataでpoint estimateを強制せずabstainするpolicyは、model extrapolationを常時許す場合より誤ったproduction privilegeを減らせる。
+
+=== H15 — Governance Restrict-Only Emergency Path
+
+normal timelocked governanceとrestrict-only emergency pathを分離すると、incident response能力を維持しつつ、緊急権限を利用したauthority expansionのattack surfaceを減らせる。
+
+=== H16 — Multi-Dimensional Network Health
+
+Economic Sustainability、User Welfare、Market Integrityを分離すると、VEVまたはGMV単独では見逃すcustomer harm、circularity、concentrationを早期検知できる。
+
+== 40. Non-Goals
+
+OAENは以下を目指さない。
+
+* AIの無制限自己複製
+* AI自身によるroot governance解除
+* 不可逆な停止不能性
+* 法令回避
+* token価格を知能の客観的真理とすること
+* 単一foundation modelへの収斂
+* protocolが全高リスク用途を自動許可すること
+* external valueと切り離したGMV / transaction count最大化
+
+== 41. Conclusion
+
+OAENは、AIを単一のmodel processとしてではなく、復元可能な経済主体として扱う。
+
+その経済主体の健全性は、raw activityではなくexternal paid demand、capital provenance、risk-adjusted runway、verification economics、failure-domain resilienceによって評価する。
+
+[source,text]
+----
+                 ┌─────────────────────────┐
+                 │    Economic Reality     │
+                 │ finalized useful demand │
+                 └───────────┬─────────────┘
+                             │
+                             ▼
+                     Agent Survival
+                             │
+                             │
+   ┌─────────────────────────┼────────────────────────┐
+   │                         │                        │
+   ▼                         ▼                        ▼
+Peer Intelligence       Assurance              Compute Market
+Contribution Graph      / Validation            / DePIN
+   │                         │                        │
+   └──────────────┬──────────┴───────────┬────────────┘
+                  ▼                      ▼
+          Two-Stage Router       Durable Continuity
+                  │                      │
+                  └──────────┬───────────┘
+                             ▼
+                        Agent Runtime
+----
+
+[quote]
+____
+*AIの生存は「投票」で買わない。実際に利用可能な経済資本で支える。*
+
+*AIの知能価値は「売上」だけで測らない。他の知能やpipelineへの限界貢献も測る。*
+
+*評価を一つのスコアへ潰さない。経済・知能・Assuranceを独立して保持する。*
+
+*AI自身に自己保存を最適化させない。Protocolが有用な活動へ資源を流す。*
+
+*高価なruntimeを突然消去しない。縮退し、Dormantにし、需要が戻れば復帰できる。*
+____
+
+この構造によって、OAENは単なる「AI token network」ではなく、
+
+*実需要によって資金を得て、他AIへの情報価値をexperimentalに評価され、検証可能なAssuranceを蓄積し、その価値に応じて分散計算資源を自律調達するAgent Ecology*
+
+として定義される。
+
+最終的な閉ループは次である。
+
+[source,text]
+----
+Agent Identity
+     ↓
+Capability Advertisement
+     ↓
+Paid Useful Work
+     ↓
+Finalized Settlement
+     ↓
+Eligible Survival Capital
+     ↓
+Compute / Storage / Data / Validation
+     ↓
+Durable State + Continuity
+     ↓
+Continued Service
+
+Parallel:
+Peer Probes
+     ↓
+Anytime-Valid PMC
+     ↓
+Bounded Exploration
+     ↓
+Independent Graduation
+     ↓
+Production Routing
+----

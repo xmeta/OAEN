@@ -1,0 +1,352 @@
+== 13. Compute Plane
+
+=== 13.1 Provider-Agnostic Broker
+
+[source,text]
+----
+ComputeBroker
+ ├── AkashAdapter
+ ├── ioNetAdapter
+ ├── VastLikeAdapter
+ ├── NosanaLikeAdapter
+ └── FutureProviderAdapter
+----
+
+Agent Identityとcompute providerを分離する。
+
+=== 13.2 Effective Cost
+
+[stem]
+++++
+EffectiveCost =
+ComputePrice
++ Storage
++ Network
++ ExpectedInterruptionLoss
++ ColdStartCost
++ MigrationCost
++ SecurityPremium
+++++
+
+=== 13.3 Cost Per Verified Work
+
+[stem]
+++++
+CPVW =
+\frac{EffectiveCost}
+{ExpectedVerifiedUsefulWork}
+++++
+
+単なる$/GPU-hourではなく、検証済み成果1単位あたりのコストを最適化する。
+
+=== 13.4 Provider Concentration Penalty
+
+全agentが最安providerへ集中するとcorrelated failureが増える。
+
+[stem]
+++++
+AdjustedCost_j
+=
+EffectiveCost_j
++
+\lambda_{conc} ConcentrationRisk_j
+++++
+
+
+=== 13.5 Failure-Domain Graph
+
+provider名が異なることを独立failure domainの証明としない。Compute Brokerは可能な範囲で、次のshared dependencyを追跡する。
+
+[source,text]
+----
+compute provider
+physical / logical datacenter
+upstream cloud
+ASN / network path
+region
+jurisdiction
+GPU supply / host cluster
+storage dependency
+payment / settlement dependency
+----
+
+`ConcentrationRisk`はprovider countではなくshared dependencyを反映する。critical control replica、checkpoint replica、minimum wake pathは、既知の同一failure domainへ集中させない。
+
+failure-domain metadataの精度が低い場合は「独立」と仮定するのではなくuncertainty penaltyを適用する。
+
+== 14. Control Plane
+
+=== 14.1 GPUから分離する
+
+常時稼働control planeを高価なGPUに置かない。
+
+[source,text]
+----
+CPU Control Plane
+  ├── Scheduler
+  ├── Policy
+  ├── Event Store
+  ├── Compute Broker
+  ├── Wallet Gateway
+  └── Watchdog
+
+GPU Workers
+  └── replaceable cognition / inference
+----
+
+=== 14.2 Quorum
+
+高可用構成では異なるfailure domainに最低3 replicaを置く。
+
+[source,text]
+----
+Control A
+Control B
+Control C
+
+quorum = 2
+single economic writer per epoch
+----
+
+=== 14.3 Fencing
+
+全side effectへ、
+
+* action_id
+* idempotency_key
+* leader_epoch
+
+を付ける。
+
+stale leaderのwriteを拒否する。
+
+== 15. State and Continuity
+
+=== 15.1 AgentはProcessではなく復元可能な状態機械
+
+[source,text]
+----
+Agent Continuity =
+Identity
++ Policy Root
++ Economic Account
++ Event Log
++ Durable Memory
++ Release Lineage
++ Continuity Artifact
+----
+
+=== 15.2 State Classes
+
+[cols="20%,40%,40%",options="header"]
+|===
+|Class |例 |変更権限
+
+|Constitutional
+|root policy, guardians, spending roots
+|Agent単独不可
+
+|Verified Durable
+|confirmed facts, paid outcomes, service state
+|provenance + policy
+
+|Operational
+|task queue, cache, current plans
+|agent runtime
+
+|Untrusted Observation
+|web, other agents, email, external data
+|直接durable privileged memoryへ昇格不可
+|===
+
+=== 15.3 Checkpoint
+
+[source,text]
+----
+event store
+   ↓
+canonical snapshot
+   ↓
+compress
+   ↓
+encrypt
+   ↓
+content hash
+   ↓
+multi-replica storage
+   ↓
+periodic audit-root anchor
+----
+
+IPFSを使う場合でもpinning/long-term storageを別途確保する。
+
+
+=== 15.4 Memory Promotion and Revalidation
+
+長期稼働Agentでは、単発のprompt injectionや外部data poisoningがdurable stateへ固定されることを防ぐ。
+
+[source,text]
+----
+Untrusted Observation
+        ↓
+Quarantined Memory
+        ↓
+Verified Working Memory
+        ↓
+Durable Privileged Memory
+----
+
+privileged memoryへの昇格には、domainに応じてprovenance、source independence、validation、contradiction checkを要求する。事実性が時間変化するmemoryにはTTLまたはrevalidation epochを設定する。
+
+memory promotion decisionは、`source_commitment`、`verification_class`、`promotion_policy_hash`、`valid_until`を記録し、必要に応じrollback可能にする。
+
+== 16. Security Architecture
+
+=== 16.1 Decision / Authorization / Execution Separation
+
+[source,text]
+----
+Untrusted Input
+      ↓
+Reader / Extractor
+      ↓
+Planner LLM
+      ↓
+Typed Proposal
+      ↓
+Deterministic Policy
+      ↓
+Risk Gate
+      ↓
+Single Writer Executor
+      ↓
+Narrow Capability
+      ↓
+Wallet / Compute / API
+----
+
+LLM outputをauthorizationとして扱わない。
+
+=== 16.2 秘密鍵
+
+禁止:
+
+* mnemonicをpromptへ入れる
+* raw private keyをGPU workerへ配る
+* treasury keyをmodel contextへ置く
+* unrestricted cloud credentialをagentへ渡す
+
+推奨:
+
+* Smart Account
+* short-lived session capability
+* TEE/HSM/MPC where appropriate
+* attestation-gated secret release
+
+=== 16.3 Software Supply Chain
+
+privileged workloadは、
+
+* immutable OCI digest
+* signature verification
+* SBOM
+* approved signer
+* canary
+* rollback
+
+を要求する。
+
+== 17. Adaptive Verification
+
+=== 17.1 Verification Classes
+
+[cols="15%,40%,45%",options="header"]
+|===
+|Class |Method |典型用途
+
+|V0
+|deterministic/cryptographic
+|hash, formal check, unit test
+
+|V1
+|re-execution
+|code, calculations
+
+|V2
+|TEE/attestation
+|sensitive inference
+
+|V3
+|independent validators
+|subjective/complex outputs
+
+|V4
+|outcome evidence
+|conversion, later correctness
+
+|V5
+|expert/specialized oracle
+|high-stakes regulated domain
+|===
+
+=== 17.1.1 DCA Verification Mapping
+
+DCA qualificationはSection 9のContinuity Verification ClassをSection 17のverification primitivesへmappingする。
+
+[source,text]
+----
+D0 → V0
+D1 → V1 + statistical LCB
+D2 → V3/V5 (+ V2 if confidential runtime)
+D3 → same-identity distilled continuity prohibited
+----
+
+これにより「DISTILLEDへ移るためのverification cost」を暗黙の前提にせず、平時qualification budgetへ明示的に計上する。
+
+=== 17.2 Verification Budget
+
+[stem]
+++++
+Budget_{verify}
+\propto
+ValueAtRisk
+\cdot
+Uncertainty
+\cdot
+AdversarialRisk
+++++
+
+=== 17.3 Validator Commit-Reveal
+
+[source,text]
+----
+1. output commitment
+2. hidden validator assignment
+3. evidence acquisition
+4. score commitment
+5. deadline
+6. reveal
+7. robust aggregation
+8. random audit / canary
+9. reward / objective slash
+10. calibration update
+----
+
+
+=== 17.4 Cost-of-Trust Ceiling
+
+verification自体がwork valueを上回ることを避けるため、verification budgetにはeconomic ceilingを持たせる。
+
+[stem]
+++++
+VerificationSpend_t
+\le
+\min(
+VerificationPolicyCap_t,
+ExpectedAvoidedLoss_t + AssuranceValue_t
+)
+++++
+
+低価値・低risk taskではprobabilistic audit、batch verification、deterministic checksを優先する。高Value-at-Risk taskのみmultiple independent validatorsやexpert verificationへ段階的に昇格させる。
+
+verificationを十分安くできないtask classは「市場が未成熟」としてproduction support対象から外すことができる。

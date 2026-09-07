@@ -1,0 +1,28 @@
+schema: oaen-system-health/1
+epoch: 184
+
+economic_sustainability:
+  verified_external_value: 0.0
+  external_revenue_ratio: 0.0
+  subsidy_dependency_ratio: 0.0
+  verification_cost_ratio: 0.0
+  compute_cost_ratio: 0.0
+  subsidy_free_agent_survival_rate: 0.0
+
+user_welfare:
+  task_utility_mean: 0.0
+  task_utility_p10: 0.0
+  refund_failure_rate: 0.0
+  paid_customer_retention: 0.0
+  consumer_surplus_proxy: 0.0
+  sla_violation_rate: 0.0
+
+market_integrity:
+  circular_commerce_ratio: 0.0
+  top_agent_revenue_concentration: 0.0
+  provider_failure_domain_concentration: 0.0
+  validator_effective_independence: 0.0
+  provenance_uncertainty_exposure: 0.0
+  peer_derived_incremental_revenue_share: 0.0
+
+health_state: GREEN
