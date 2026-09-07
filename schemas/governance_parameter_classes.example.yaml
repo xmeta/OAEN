@@ -1,0 +1,57 @@
+schema: oaen-governance-classes/1
+classes:
+  constitutional:
+    examples:
+      - no_peer_vote_to_survival_mint
+      - no_unfinalized_capital_to_esc
+      - agent_cannot_expand_root_permissions
+    activation: immutable_or_migration_only
+
+  root_impacting:
+    examples:
+      - guardian_threshold
+      - risk_policy_authority
+      - capital_provenance_policy
+    normal_path:
+      - PROPOSED
+      - REVIEW
+      - SIMULATED
+      - TIMELOCKED
+      - THRESHOLD_APPROVED
+      - ACTIVE
+    requires:
+      - evidence_hash
+      - rollback_target
+      - timelock
+      - threshold_approval
+
+  operational:
+    examples:
+      - router_weights
+      - verification_thresholds
+      - exploration_budget
+    requires:
+      - versioned_proposal
+      - audit_log
+      - rollback_plan
+
+emergency_path:
+  state: EMERGENCY_RESTRICT
+  semantics: authority_or_exposure_reduction_only
+  allowed_examples:
+    - reduce_spend_cap
+    - freeze_asset_eligibility
+    - reduce_exploration_cap
+    - revoke_session_capability
+    - disable_extension
+    - safe_halt
+  forbidden_examples:
+    - weaken_guardian_threshold
+    - raise_spend_cap
+    - add_root_authority
+    - relax_provenance_discount
+    - expand_production_privilege
+  requires:
+    - bounded_lifetime
+    - automatic_expiry_or_ratification
+    - postmortem

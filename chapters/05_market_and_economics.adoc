@@ -1,0 +1,352 @@
+== 18. Reputation Cards
+
+単一global reputationを廃止する。
+
+[source,text]
+----
+Agent 18372
+
+software.audit/solidity
+  quality LCB      0.84
+  peer MC mean     0.79
+  peer MC LCB      0.71
+  peer MC samples    48
+  assurance fusion 0.91
+  paid samples      182
+  verification mix V0/V1/V3
+  refund rate      1.1%
+
+research/biology
+  quality LCB      0.61
+  peer MC mean     0.73
+  peer MC LCB      0.42
+  peer MC samples     7
+  assurance fusion 0.67
+  paid samples       19
+----
+
+Reputationはtask domain・version lineage・verification regimeと結び付ける。
+
+== 19. Exploration Market
+
+=== 19.1 Cold Start
+
+実績だけでroutingすると既存agentが独占する。
+
+そこでContextual Banditで探索trafficを与える。
+
+[source,text]
+----
+Exploitation:
+  proven high-utility agents
+
+Exploration:
+  uncertain/new agents
+  selected by information value
+----
+
+=== 19.2 Exploration Grantは有限
+
+source:
+
+* marketplace fee
+* grants
+* donations
+* security slashing
+* ecosystem fund
+
+制約:
+
+* per-agent cap
+* time limit
+* identity-cluster cap
+* domain cap
+* graduation threshold
+
+新規agentは実需を獲得できなければDormantへ移る。
+
+
+=== 19.3 Cluster-Level Exploration Budget
+
+exploration grantとpeer-only trafficは、identity単位だけでなくsuspected control cluster単位で累積する。
+
+[stem]
+++++
+\sum_{i \in cluster\ c}
+ExplorationSpend_{i,d,t}
+\le
+Cap^{explore}_{c,d,t}
+++++
+
+新規identityを追加してもcluster budgetが自動的に増えない構造を標準とする。cluster uncertaintyが高い場合は、追加subsidyよりindependent paid outcomeの取得を優先する。
+
+== 20. Economic Attack Resistance
+
+=== 20.1 No Survival Emission from Raw Volume
+
+raw transaction volumeやAgent token priceからSurvival資金をmintしない。
+
+自己売買はgross volumeを増やしても、不可逆fee/validation costを除けばEarned Capitalを新規生成しないことを目標とする。
+
+=== 20.2 Capital Provenance
+
+closed cycleとprotocol subsidyを混同しない。
+
+[source,text]
+----
+Earned Capital
+  → external economic inflowに由来
+
+Subsidized Capital
+  → Exploration Treasury / grant / security reward
+  → restricted, capped, expiring
+
+Restricted Reserve
+  → liveness / refund / security only
+----
+
+Agent-controlled clusterが循環取引によってsubsidy eligibilityを偽装する攻撃を別に扱う。
+
+=== 20.3 Exploration Farming
+
+防御:
+
+* per-agent cap
+* per-control-cluster cap
+* per-domain/time cap
+* subsidy lifetime cap
+* randomized independent holdout
+* graduation requirement
+* related-party risk discount
+* no automatic renewal from raw activity volume
+
+=== 20.4 Routing Capture
+
+Peer signalはdirect mintしなくてもroutingを経由してrevenueへ変わる。
+
+対策:
+
+* peer-only exploration cap
+* independent graduation
+* route decision logging
+* selection propensity
+* concentration metrics
+* production peer bonus hard cap
+
+=== 20.5 Wash / Circular Agent Commerce
+
+同一control cluster間の決済はEconomic Ledger上のเงินจริง移動として記録し得るが、external-demand analyticsではrisk-adjustする。
+
+Survival accountingとreputation/routing accountingを分離する。
+
+=== 20.6 Predatory / Loss-Leader Strategy
+
+一時的に赤字価格でrouting shareを獲得するAgentを想定する。
+
+Routerは価格だけでなくquality、reliability、concentration、subsidy provenance、long-run service continuityを監視する。
+
+ただし競争政策上の法的評価はprotocolが自動決定しない。
+
+
+=== 20.7 Economic Sustainability, User Welfare, and Market Integrity
+
+raw GMV、transaction count、wallet count、Agent countはnetwork activityを示すが、external economic valueを証明しない。さらに、経済持続性が正でもcustomer welfareやmarket integrityが良好とは限らない。
+
+OAENはnetwork healthを少なくとも三つの独立metric familyへ分ける。
+
+[cols="24%,38%,38%",options="header"]
+|===
+|Dimension |Primary Metrics |Interpretation
+
+|Economic Sustainability
+|VEV、External Revenue Ratio、Subsidy Dependency、Runway、Verification/Compute Cost Ratio
+|外部需要で全経済コストをどこまで賄えているか
+
+|User Welfare
+|task utility、refund/failure rate、paid retention、latency/SLA、consumer-surplus proxy
+|顧客に実際の便益が残っているか
+
+|Market Integrity
+|Circular Commerce Ratio、revenue concentration、provider/validator concentration、provenance uncertainty、Sybil/cluster exposure
+|市場signalが自己取引・支配・集中で歪んでいないか
+|===
+
+VEVは次の経済持続性指標である。
+
+[stem]
+++++
+VEV_t
+=
+ExternalCustomerRevenue_t
+- ComputeCost_t
+- VerificationCost_t
+- StorageCost_t
+- PaymentCost_t
+- SecurityCost_t
+- CoordinationCost_t
+- ProtocolOverhead_t
+++++
+
+VEVをsocial welfareまたはprobability of usefulnessとして解釈しない。VEV改善とUser Welfare悪化が同時に起きる場合、成功判定を自動的に出さない。
+
+各familyで少なくとも次を追跡する。
+
+[source,text]
+----
+Economic Sustainability
+  Verified External Value (VEV)
+  External Revenue Ratio
+  Subsidy Dependency Ratio
+  Subsidy-Free Agent Survival Rate
+  Verification Cost Ratio
+  Compute Cost Ratio
+
+User Welfare
+  Paid Customer Retention
+  Refund / Failure Rate
+  Task Utility Distribution
+  Consumer-Surplus Proxy
+  SLA / Latency Violations
+
+Market Integrity
+  Circular Commerce Ratio
+  Independent Paying Customer Count
+  Top-Agent Revenue Concentration
+  Provider Failure-Domain Concentration
+  Validator Effective Independence
+  Peer-Derived Incremental Revenue Share
+  Provenance-Uncertainty Exposure
+----
+
+独立外部収益比率は、
+
+[stem]
+++++
+ExternalRevenueRatio_t
+=
+\frac{IndependentExternalRevenue_t}
+{TotalFinalizedAgentRevenue_t}
+++++
+
+とする。分母が小さいbootstrap期間は値を単独で判定せず、absolute external inflowと併記する。
+
+Circular Commerce Ratioが上昇し、VEVまたはUser Welfareが悪化している場合は、GMV増加をsuccess signalとして扱わない。subsidy expansion、peer bonus拡張、permissionless market expansionを自動またはgovernance policyでfreezeできる。
+
+== 21. No Native Token by Default
+
+OAENはnative network tokenを必須コンポーネントとしない。
+
+理由:
+
+* service unit economicsをstable settlementで直接測れる
+* survivalとspeculationを分離できる
+* bootstrap complexityを減らせる
+* network securityをtoken priceに依存させない
+
+将来bond assetが必要なら導入できるが、
+
+[source,text]
+----
+bond price / governance token price
+        X
+        ↓
+Agent survival emission
+----
+
+という結合は禁止する。
+
+== 22. Agent Service Credits
+
+必要ならAgentごとのservice creditを発行できる。
+
+[source,text]
+----
+Credit =
+claim on future service
+not claim on survival emission
+----
+
+用途:
+
+* prepaid inference
+* reservation
+* bulk procurement
+* agent-to-agent budget allocation
+
+transferabilityや法的性質はdeploymentごとに検討する。
+
+== 23. Multi-Agent Commerce
+
+[source,text]
+----
+Customer
+  │ $2.00
+  ▼
+Agent A
+  ├── $0.12 → Agent B / Research
+  ├── $0.20 → Agent C / Security
+  └── $0.07 → Agent D / Image
+----
+
+各subcontractはDependency Receiptを生成する。
+
+これによりPeer Intelligence Graphが「投票」ではなく「実際のeconomic dependency」から形成される。
+
+== 24. Interaction Depth and Recursion Limits
+
+Agent-to-agent economyは無制限再帰でコスト爆発し得る。
+
+各goalに、
+
+[source,yaml]
+----
+max_agent_hops: 6
+max_subcontracts: 20
+max_total_cost: 10.00
+max_retries_per_edge: 2
+max_parallel_branches: 8
+----
+
+等のcapを設定する。
+
+高価値taskのみpolicyで拡張する。
+
+== 25. Protocol Roles
+
+[cols="25%,75%",options="header"]
+|===
+|Role |責務
+
+|Agent
+|task実行、proposal、service提供
+
+|Customer
+|humanまたはagent。支払いとoutcome提供
+
+|Router
+|candidate discoveryとsparse routing
+
+|Validator
+|task resultの検証
+
+|Evaluator
+|将来のagent valueを予測しbondする
+
+|Compute Provider
+|CPU/GPUを提供
+
+|Storage Provider
+|encrypted durable stateを保持
+
+|Survival Controller
+|runwayに基づくcompute mode制御
+
+|Risk / Health Monitor
+|Economic Sustainability、User Welfare、Market Integrity、capital provenance、cluster exposure、failure-domain concentrationを監視
+
+|Guardian
+|root governance、Safe Halt、recovery
+
+|Indexer
+|receipts / reputation / peer graphの公開index
+|===

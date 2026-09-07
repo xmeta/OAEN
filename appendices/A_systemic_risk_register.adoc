@@ -1,0 +1,157 @@
+== Appendix A — Systemic Risk Register
+
+このRisk Registerは、既知の破綻経路を「予防」「検知」「縮退」に結び付ける。`Residual Risk`が`High`または`Critical`の項目は、Mainnetまたはuncapped-value deployment前に対応するReadiness Gateを通過しなければならない。
+
+[cols="5%,22%,27%,26%,20%",options="header"]
+|===
+|# |Failure Mode |Primary Controls |Leading Indicators |Fail-Safe / Residual Risk
+
+|1 |Insufficient external demand
+|VEV gate、subsidy-excluded contribution margin、narrow vertical launch
+|external revenue、paid retention、gross margin
+|expansion freeze / Critical
+
+|2 |Circular / fake economy
+|Capital Provenance Graph、related-party discount、cycle analytics
+|circularity、external revenue ratio
+|eligibility haircut / Critical
+
+|3 |Sybil exploration capture
+|cluster caps、funding/infrastructure clustering、information-gain allocation
+|identities per cluster、peer-only traffic share
+|cluster freeze / High
+
+|4 |PMC gaming
+|blinded randomized probes、production divergence detection
+|probe-production gap、side-channel anomalies
+|PMC weight reduction / High
+
+|5 |Utility Contract gaming
+|multi-signal utility、hidden metrics、metric caps、adversarial suite
+|metric concentration、outcome mismatch
+|utility version revoke / High
+
+|6 |Statistical assumption failure
+|validity windows、drift detection、estimator versioning
+|drift、coverage diagnostics、support failure
+|PMC stale / High
+
+|7 |Public-good agents starve
+|explicit purpose-limited subsidies
+|subsidy demand、externality measures
+|Dormant or renewed grant via governance / Medium
+
+|8 |Loss-leader market capture
+|sustainable-cost estimate、concentration policy、subsidy provenance
+|price below cost、market concentration
+|routing diversity cap / High
+
+|9 |Verification cost exceeds value
+|risk-adaptive verification、batch audit、cost ceiling
+|verification/revenue ratio
+|unsupported task class / High
+
+|10 |Validator collusion
+|hidden assignment、bond、canary、independence graph
+|effective independence、score correlation
+|restrict verification class / High
+
+|11 |Evaluator reflexivity
+|no pre-settlement routing use、delayed disclosure
+|forecast-linked traffic movement
+|disable evaluator extension / Medium
+
+|12 |Settlement asset failure
+|haircuts、asset/chain/bridge caps、protected gas reserve
+|depeg、finality delay、concentration
+|freeze new exposure / High
+
+|13 |Correlated compute failure
+|Failure-Domain Graph、multi-domain replicas
+|shared ASN/cloud/region exposure
+|failover / High
+
+|14 |DCA fidelity failure
+|pre-qualification、expiry、capability restriction、child ID fallback
+|canary regression、qualification drift
+|DORMANT / High
+
+|15 |Memory poisoning
+|quarantine、promotion policy、TTL、revalidation
+|contradictions、source concentration
+|rollback memory generation / High
+
+|16 |Guardian centralization
+|emergency-only authority、heterogeneous guardians、audit trail
+|guardian overlap、routine intervention
+|governance review / Medium
+
+|17 |Governance capture / emergency privilege abuse
+|governance state machine、timelock、threshold approval、restrict-only emergency path、auto-expiry
+|rapid parameter change、emergency frequency、approver concentration
+|SAFE_HALT / Critical
+
+|18 |Complexity collapse
+|Core/extension separation、feature disable、fault containment
+|cross-component incidents、dependency count
+|disable extension / High
+
+|19 |Market-entry delay
+|narrow paid vertical、Core-first build
+|time-to-first-paid-task、customer pipeline
+|scope reduction / High
+
+|20 |Vanity-metric success / hidden insolvency
+|Sustainability dashboard、external revenue ratio、subsidy/circularity metrics
+|GMV↑ while VEV↓
+|expansion/subsidy freeze / Critical
+
+|21 |Capital provenance misclassification
+|classifier lineage、confidence、ESC sensitivity envelope、challenge path
+|reclassification rate、false-positive/negative audit、wide ESC interval
+|conservative eligibility / High
+
+|22 |OPE support failure / false precision
+|Identification Contract、overlap/ESS gate、abstention、anytime-valid OPE
+|extreme weights、low ESS、support gaps
+|INSUFFICIENT_SUPPORT / High
+
+|23 |VEV improves while user welfare degrades
+|separate Sustainability / Welfare / Integrity metrics
+|refund/failure↑、utility↓、retention↓ with VEV↑
+|freeze expansion / High
+|===
+
+=== A.1 Control Precedence
+
+複数controlが衝突した場合は、原則として次を優先する。
+
+[source,text]
+----
+Root security / recoverability
+    > protected liabilities
+    > verified external customer obligations
+    > bounded service continuity
+    > exploration / growth
+    > vanity activity metrics
+----
+
+=== A.2 Systemic Health State
+
+[source,text]
+----
+GREEN
+  Sustainability viable, User Welfare acceptable, Market Integrity acceptable
+
+YELLOW
+  one or more risk metrics exceed warning threshold
+  → no privilege expansion, increase verification / diversification
+
+ORANGE
+  sustained negative VEV, material user-welfare degradation, high circularity, cluster capture, or correlated-risk exposure
+  → freeze expansion/subsidy renewal, restrict market extension
+
+RED
+  root governance compromise, settlement integrity failure, unrecoverable state risk
+  → SAFE_HALT / protected recovery procedure
+----

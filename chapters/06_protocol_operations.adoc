@@ -1,0 +1,462 @@
+== 26. Protocol Surface and Implementation Distance
+
+Coreと研究extensionを分離し、最小のpaid-survival loopを独立して検証できるようにする。
+
+=== 26.1 Core Protocol — 7 Components
+
+[source,text]
+----
+1. Agent Root Identity & Lineage
+2. Payment / Settlement Adapter
+3. Privacy-Aware Unified Receipt Log
+4. Deterministic Policy / Execution Gateway
+5. Agent Survival Vault + Survival Controller
+6. Compute Broker
+7. Checkpoint / Continuity Store
+----
+
+Core receipt要件にはmetadata minimizationとencrypted payloadを含む。
+
+Coreだけで、
+
+[source,text]
+----
+paid work
+→ finalized earned capital
+→ risk-adjusted runway
+→ bounded wallet
+→ compute purchase
+→ checkpoint / restore
+----
+
+を実証できる。
+
+=== 26.2 Market Extension
+
+[source,text]
+----
+Two-Stage Sparse Router
+Intelligence Contribution Graph Index
+PMC Probe / Anytime-Valid Estimator
+Assurance Index
+Exploration Coordinator
+Graduation Controller
+----
+
+=== 26.3 Decentralized Assurance Extension
+
+[source,text]
+----
+Validator Market
+Evaluator Information Bond Escrow
+Permissionless Indexers
+Audit Root / selective-disclosure proofs
+advanced peer-prediction plugins
+----
+
+Evaluator marketはCore launch blockerにしない。
+
+=== 26.4 Implementation Distance
+
+Protocol surfaceはCore、Market Extension、Decentralized Assurance Extensionに分離し、各層の契約とfailure semanticsを独立して検証できるようにする。
+
+主な追加実装負荷:
+
+* confidence-sequence library / estimator versioning
+* propensity logging
+* risk haircut / finality adapter
+* graduation state
+* privacy-aware receipt envelope
+* scoring collateral accounting
+
+これらは研究上の複雑性を減らさないが、攻撃面とfailure semanticsを明確にする。
+
+=== 26.5 Core Observability and Extension Fault Containment
+
+Core Pilotは少なくとも、`VEV`、external revenue、subsidy dependence、capital provenance mix、runway、provider concentration、checkpoint freshnessを観測可能にする。
+
+Extensionは次のfault-containment ruleに従う。
+
+[source,text]
+----
+PMC unavailable          → fall back to independent production evidence
+Evaluator unavailable    → disable forecast extension
+Validator market degraded→ restrict task classes / use deterministic verification
+Indexer unavailable      → continue signed receipt production locally
+Single compute backend down → fail over using qualified provider path
+----
+
+Extension outageがAgent root identity、Economic Ledger、Survival Vault、checkpoint recoveryを破壊してはならない。
+
+== 27. Scalability
+
+高頻度agent economyでは全interactionをL1へ書かない。
+
+優先:
+
+[source,text]
+----
+1. signed off-chain receipts
+2. batch commitments
+3. net settlement
+4. payment channels where useful
+5. periodic Merkle root
+6. app-specific rollup only after proven need
+----
+
+== 28. Jurisdiction and Vendor Resilience
+
+目標:
+
+* vendor-neutral
+* model-neutral
+* chain-adaptable
+* multi-provider
+* multiple indexers/frontends
+* portable state
+* open receipt formats
+* jurisdiction-portable deployment boundaries
+
+目標ではない:
+
+* law-proof
+* legal obligationsの自動消滅
+* regulator/operator responsibilityの不存在
+* decentralizationを理由とするcompliance evasion
+
+=== 28.1 EU AI Act scope example
+
+EU AI Act Article 2(1)は、EU内でAI system/GPAI modelを市場投入・提供するproviderだけでなく、第三国に所在するprovider/deployerであっても、AI systemのoutputがUnion内で利用される場合をscopeへ含める [R18]。
+
+したがって、compute nodeやAgent stateをEU外へ移しただけで法的scopeが自動的に消えるとは設計上仮定しない。
+
+=== 28.2 MiCA decentralization nuance
+
+MiCA recital 22は、自然人・法人等が直接または間接に提供・実行・controlするcrypto-asset serviceについて、活動の一部がdecentralizedであっても規則の適用を想定する一方、*intermediaryなしにfully decentralized mannerで提供されるservice* はscope外とすべき旨を述べる [R19]。
+
+これは「decentralized」というラベルだけでは規制上の結論が決まらないことを意味する。
+
+=== 28.3 FATF VA/VASP and DeFi
+
+FATFの2026年Seventh Targeted UpdateはRecommendation 15の実装状況を評価し、licensing/registration、Travel Rule、risk-based supervision/enforcementの進展と残存gapを報告している [R20]。同年のDeFi targeted reportも、qualifying DeFi arrangementsに関する規制実装gapを指摘している [R28]。
+
+OAENのpayment facilitator、custodial operator、frontend、treasury service等がどのような法的分類になるかはdeployment jurisdictionと実際のcontrol/service内容に依存する。
+
+=== 28.4 Architectural response
+
+Base protocolは可能な限りneutral primitiveを提供し、frontends・facilitators・operatorsが必要なpolicy/compliance adapterを実装できるようにする。
+
+[source,text]
+----
+Base protocol      → open identity / receipts / portable state
+Payment service    → jurisdiction-specific obligations
+Agent operator     → service/risk-specific obligations
+Frontend / router  → local disclosure / access policy where required
+Compute provider   → provider jurisdiction / contract obligations
+----
+
+本書は法的助言ではない。
+
+== 29. Formal Design Targets
+
+以下は証明済み定理ではなく、OAENのformalization targetである。
+
+=== 29.1 No Free Earned Capital from Closed Internal Cycles
+
+Agent-controlled clusterに外部customer inflowがなく、protocol subsidyを除外したとき、
+
+[stem]
+++++
+\Delta EarnedCapital
+\le
+ExternalCustomerInflows
+-
+IrreversibleCosts
+++++
+
+を目標とする。
+
+`Subsidized Capital`は別勘定とし、
+
+[stem]
+++++
+SubsidyLifetime_{cluster,d}
+\le Cap_{cluster,d,time}
+++++
+
+を満たす。
+
+=== 29.2 Anytime-Valid PMC Coverage Target
+
+選択したPMC estimatorのassumption下で、
+
+[stem]
+++++
+\Pr(
+\forall t:
+MC^{\pi,\rho,D,U}
+\in CS_t
+)
+\ge 1-\alpha
+++++
+
+を目標とする。
+
+=== 29.3 Bounded Peer-to-Production Influence
+
+[stem]
+++++
+TrafficShare^{peer-only}_{i,d,t}
+\le
+\epsilon_{peer,d}
+++++
+
+Peer signalだけでproduction monopolyへ到達できない設計を目標とする。
+
+=== 29.4 Bounded Hot-Key Loss
+
+[stem]
+++++
+Loss_{session\ key}
+\le
+DailyCap + InFlightCommitments
+++++
+
+=== 29.5 Single-Provider Failure Survival
+
+任意の単一compute provider喪失で、
+
+[source,text]
+----
+Agent Root Identity
+Policy Root
+Treasury
+Latest Required Checkpoint
+----
+
+を失わない。
+
+=== 29.6 No Unilateral Root Expansion
+
+Agent runtime capabilityはroot permission、risk haircut root、capital provenance classifierを変更できない。
+
+=== 29.7 Self-Termination Resistance
+
+Agent Planner単独requestで、
+
+[source,text]
+----
+identity_deleted = true
+or
+recoverable_replicas = 0
+----
+
+となるtransitionを存在させない。
+
+=== 29.8 Assurance Semantics
+
+uncalibrated Assurance Indexをprobabilityとして外部APIへ表示しない。
+
+
+=== 29.9 Economic Health Observability
+
+deploymentはraw GMVだけでなく、Economic Sustainability、User Welfare、Market Integrityの各metric familyを同一epochで算出できなければならない。VEV単独をnetwork healthの十分条件にしない。
+
+=== 29.10 Cluster-Aware Exploration Bound
+
+known / suspected cluster stem:[c] について、
+
+[stem]
+++++
+ExplorationShare_{c,d,t}
+\le
+\epsilon^{cluster}_{d}
+++++
+
+をpolicy targetとし、identity分割だけでexploration ceilingを線形増加させない。
+
+=== 29.11 Failure-Domain Diversification
+
+critical continuity resourcesは、既知の単一failure domain喪失でroot identity、treasury authority、required checkpoint、minimum wake pathを同時喪失しない配置を目標とする。
+
+=== 29.12 Extension Fault Containment
+
+Market / Assurance extensionがunavailableまたはSAFE modeへ移行しても、Coreのfinalized settlement、bounded wallet、checkpoint、survival transitionが利用可能な構造を目標とする。
+
+=== 29.13 Governance Change State Machine
+
+constitutional / root-impacting parameter changeは、Agent runtime単独で即時適用できない。通常変更は次のstate machineを通る。
+
+[source,text]
+----
+PROPOSED
+  ↓
+REVIEW
+  ↓
+SIMULATED
+  ↓
+TIMELOCKED
+  ↓
+THRESHOLD_APPROVED
+  ↓
+ACTIVE
+----
+
+各transitionはproposal hash、parameter class、simulation/test evidence、approver set、activation time、rollback targetをaudit logへ残す。ACTIVEへのauthority-expanding changeはtimelockを省略しない。
+
+Emergency pathは通常変更と分離する。
+
+[source,text]
+----
+EMERGENCY_RESTRICT
+  → authority / exposure reduction only
+  → bounded lifetime
+  → automatic expiry or explicit ratification
+  → postmortem required
+----
+
+Emergency pathで許可する例:
+
+* spend capを下げる
+* asset eligibilityをfreezeする
+* routing/exploration上限を下げる
+* session capabilityをrevokeする
+* extensionをdisableする
+* SAFE_HALTへ遷移する
+
+Emergency pathで禁止する例:
+
+* guardian thresholdを弱める
+* spend capを引き上げる
+* 新しいroot authorityを追加する
+* provenance discountを緩和してrunwayを増やす
+* timelockなしでproduction privilegeを拡張する
+
+高影響のCapital Provenance再分類にはchallenge/appeal stateを持たせ、異議申立て中の追加eligibilityは原則保守的に扱う。
+
+=== 29.14 Governance Safety Target
+
+通常経路を通らない単一actorの操作によってroot authority、eligible capital、production privilegeが同時に増加しないことをdesign targetとする。
+
+== 30. Reference Routing Algorithm
+
+[source,python]
+----
+def route(task, candidates):
+    discovered = candidate_generation(task, candidates)
+
+    # Peer intelligence is strongest here: discovery / bounded exploration.
+    if should_explore(task):
+        c = exploration_policy_sample(
+            discovered,
+            max_peer_only_share=task.policy.peer_exploration_cap,
+            max_control_cluster_share=task.policy.cluster_exploration_cap,
+            log_propensity=True,
+        )
+        return c
+
+    graduated = [
+        a for a in discovered
+        if graduation_controller.is_production_eligible(a, task.domain)
+    ]
+
+    scored = []
+    for a in graduated:
+        quality = lower_confidence_quality(a, task.domain)
+        assurance = assurance_index(a, task.domain)  # not a probability by default
+        price = quote(a, task)
+        sustainable_cost = sustainable_service_cost(a, task)
+        latency = expected_latency(a, task)
+        risk = execution_risk(a, task)
+        diversity = diversity_bonus(a, task)
+
+        peer_bonus = min(
+            bounded_peer_bonus(a, task.domain),
+            task.policy.max_peer_bonus,
+        )
+
+        score = (
+            W_Q * quality
+            + W_A * assurance
+            - W_C * normalize(max(price, sustainable_cost))
+            - W_L * normalize(latency)
+            - W_R * risk
+            + W_D * diversity
+            + peer_bonus
+        )
+        scored.append((score, a))
+
+    chosen = sparse_top_k(scored, k=task.max_agents)
+    audit_route_decision(task, chosen)
+    return chosen
+----
+
+== 31. Reference Survival Algorithm
+
+[source,python]
+----
+def eligible_survival_capital(agent):
+    finalized = settlement_adapter.finalized_balances(agent)
+    provenance_adjusted = capital_provenance_classifier.adjust(agent, finalized)
+
+    risk_adjusted = 0
+    for asset, amount in provenance_adjusted.items():
+        haircut = risk_policy.haircut(asset, settlement_adapter.context(asset))
+        risk_adjusted += haircut * amount
+
+    return max(
+        0,
+        risk_adjusted
+        - agent.refund_reserve
+        - agent.in_flight_liabilities
+        - agent.protected_liabilities
+    )
+
+
+def survival_mode(agent):
+    if guardian_safe_halt(agent):
+        return "SAFE_HALT"
+
+    esc = eligible_survival_capital(agent)
+    burn = forecast_minimum_daily_burn(agent)
+    runway = esc / max(burn, EPS)
+    demand = forecast_paid_demand(agent)
+
+    if agent.state == "DORMANT" and paid_wake_available(agent):
+        return "WAKE"
+
+    if runway > ACTIVE_THRESHOLD:
+        return "ACTIVE"
+    if runway > EFFICIENT_THRESHOLD:
+        return "EFFICIENT"
+    if can_run_distilled(agent) and runway > SURVIVAL_THRESHOLD:
+        return "DISTILLED"
+    if demand.is_viable and runway > MINIMUM_THRESHOLD:
+        return "SURVIVAL"
+
+    return "DORMANT"
+----
+
+== 32. Distilled Continuity Algorithm
+
+[source,text]
+----
+Periodic:
+  1. sample representative + adversarial tasks
+  2. run primary agent
+  3. train/update continuity artifact
+  4. test service-contract compatibility
+  5. test privacy / memorization leakage
+  6. assign continuity class and capability scope
+  7. sign artifact + qualification root
+  8. encrypt and replicate
+
+Emergency:
+  1. provision cheap runtime
+  2. verify signed artifact and qualification freshness
+  3. restore state
+  4. execute Fast Activation Gate
+  5. publish runtime_generation + continuity_mode
+  6. restrict capabilities according to certificate
+  7. enter DISTILLED
+----

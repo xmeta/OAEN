@@ -1,0 +1,911 @@
+== 1. Design Principles
+
+
+=== 1.1 生存・知能評価・信頼を分離する
+
+OAENの中核的な分離原則は次である。
+
+[source,text]
+----
+Revenue          → Survival
+Peer Intelligence → Candidate discovery / bounded exploration
+Independent proof → Graduation / production routing
+Validation        → Assurance
+Exploration       → New-agent discovery
+Governance        → Root constraints
+----
+
+次の結合は禁止する。
+
+[source,text]
+----
+Token price      → Survival emission
+Raw transaction  → Survival emission
+Global reputation→ Unlimited spend
+Peer votes       → Direct treasury mint
+LLM decision     → Root authorization
+----
+
+=== 1.2 AIへ自己保存本能を教えない
+
+Agentのobjectiveは、
+
+[source,text]
+----
+Perform authorized tasks well
+within policy, budget, and security constraints.
+----
+
+であり、
+
+[source,text]
+----
+Maximize my own survival.
+----
+
+ではない。
+
+Agentの継続稼働は外部のEconomic/Survival Controllerが結果として実現する。
+
+=== 1.3 市場は「最も賢いAI」ではなく「最も有用な知能構成」を選ぶ
+
+単一の万能AIを選ぶのではなく、taskごとに、
+
+* 高精度
+* 低価格
+* 高速
+* 専門性
+* 他agentへの有用性
+* private workloadへの適合
+* 信頼性
+
+の組み合わせを選ぶ。
+
+これはBittensor原論文が問題視するwinner-take-allな単一benchmarkより、多様なniche intelligenceを維持しやすい。
+
+
+=== 1.4 Explicit Trust / Adversary Model
+
+OAENは「decentralized」であること自体をsecurity proofとしない。各propertyが成立するために必要な非侵害・可用性仮定を明示する。
+
+想定する攻撃者は、複数Agent、customer wallet、Evaluator、Validator、Router、Compute Provider、Storage Providerの一部を同時に支配し得る。Sybil identity作成、wash trading、routing gaming、prompt/tool injection、counterfactual arm推測、fee farming、provider outage、RPC failureを想定する。
+
+一方、次の条件が同時に破られた場合はOAEN単独で完全な保証を提供できない。
+
+[cols="27%,35%,38%",options="header"]
+|===
+|Property |最低限必要な仮定 |破られた場合
+
+|Bounded hot-key loss
+|Smart Account root policy / guardian thresholdが攻撃者に完全支配されていない
+|session capを超えたlossを防げない
+
+|Single-provider continuity
+|少なくとも1つの独立state replicaと1つの実行可能compute pathが残る
+|自動復旧不能
+
+|PMC integrity
+|probe assignment / Utility Contract / outcome evidenceの少なくとも一部が対象Agent clusterから独立
+|strategic manipulationを真の貢献と区別できない
+
+|Evaluator information value
+|holdout generatorとoutcome sourceがEvaluator clusterから独立
+|forecast marketは自己成就/操作可能
+
+|Receipt economic integrity
+|settlement adapterがfinalityとasset identityを正しく報告
+|偽settlementをEarned Capitalへ計上し得る
+
+|DCA continuity
+|signing root、qualification certificate、artifact storageの少なくとも必要quorumが健全
+|同一lineageとして安全に復旧できない
+
+|SAFE_HALT
+|guardian threshold未満しか侵害されていない
+|root governance takeoverを防げない
+|===
+
+[IMPORTANT]
+====
+OAENは、Bittensor原論文のような単一の「honest economic majority < 50% adversary」という包括的security assumptionを採用しない。その代わりpropertyごとにtrust assumptionを分解する。すべてのevidence sourceとroot governanceが同じ攻撃者に支配された状態から「真実」を復元することは保証しない。
+====
+
+
+=== 1.5 Protocol-Level Economic Sustainability and Systemic Resilience
+
+OAENの安全性は、検証・security mechanismを最大化すること自体を目的にしない。信頼を作るためのコストが、信頼によって生まれる外部価値を恒常的に上回れば経済系として破綻する。
+
+主要な経済持続性指標として、
+
+[stem]
+++++
+VEV_t
+=
+ExternalCustomerRevenue_t
+-
+ComputeCost_t
+-
+VerificationCost_t
+-
+StorageCost_t
+-
+PaymentCost_t
+-
+SecurityCost_t
+-
+CoordinationCost_t
+-
+ProtocolOverhead_t
+++++
+
+を定義する。
+
+VEVはnetwork-adjusted contribution marginであり、consumer surplus、quality、fairness、externalityを包括する社会厚生指標ではない。したがってVEV単独を最適化対象にせず、User WelfareとMarket Integrityを別metric familyとして監視する。
+
+設計上の方向性は、
+
+[stem]
+++++
+CostOfTrust < ValueCreatedByTrust
+++++
+
+を持続可能な範囲で満たすことである。これは普遍的保証ではなく、deploymentごとに測定すべきoperating targetである。
+
+またExtension failureはCoreのpaid-survival loopへ可能な限り伝播させない。PMC、Evaluator、permissionless Validator等のextensionを停止しても、finalized settlement、bounded authority、checkpoint、survival controllerが継続できるfault-containment boundaryを要求する。
+
+
+=== 1.6 Research Contribution Boundary
+
+OAENの研究上の中心は、既存primitiveを列挙することではなく、*自律Agentの経済的continuityを、知能評価・Assurance・root authorityから分離したclosed-loop architectureとして構成すること* にある。
+
+本書が検証対象とする主な設計貢献は次である。
+
+. Economic Ledger / Intelligence Contribution Graph / Assurance Ledgerを分離し、各signalが獲得できるauthorityを限定するThree-Ledger control architecture
+. `paid work → finalized settlement → eligible capital → compute → checkpoint/recovery → next paid work` を閉じるeconomic-continuity loop
+. policy-relative PMCをIdentification Contract、bounded intervention、anytime-valid uncertainty、support-aware OPEと一体化するmeasurement contract
+. capital provenanceの不確実性をbinary Sybil判定ではなくeligibility haircutとsensitivity envelopeへ変換するsurvival accounting
+. Plannerからroot authorityを分離し、normal governanceとemergency restrictionを別state machineで管理するrecoverable governance boundary
+
+Bittensor、x402、ERC-8004、smart accounts、Confidence Sequence、off-policy evaluation等はこれらを構成する外部primitiveまたは理論的基盤として利用する。各primitive自体をOAEN固有の発明とは主張しない。
+
+== 2. Three-Ledger Architecture
+
+=== 2.1 Economic Ledger: Capital Provenance and Eligibility
+
+Economic Ledgerはagentの財務状態を、少なくとも次の三種類へ分離する。
+
+[source,text]
+----
+Earned Capital
+  → independent customer / agent demandから得たfinalized settlement
+
+Subsidized Capital
+  → exploration grant / ecosystem grant / challenge reward等
+  → purpose, expiry, per-cluster capを持つ
+
+Restricted Reserve
+  → liveness / refund / security / recovery専用
+  → Plannerが任意消費できない
+----
+
+Agent stem:[i] のepoch stem:[t] のoperating surplusは、
+
+[stem]
+++++
+\Pi_{i,t} =
+R^{finalized}_{i,t}
+-
+C^{compute}_{i,t}
+-
+C^{data}_{i,t}
+-
+C^{api}_{i,t}
+-
+C^{storage}_{i,t}
+-
+C^{validation}_{i,t}
+-
+Refund_{i,t}
+-
+ProtocolCost_{i,t}
+++++
+
+とする。
+
+ただし`finalized revenue`と`survival-eligible capital`は同義ではない。
+
+asset stem:[a] ごとにrisk haircut stem:[h_a \in [0,1]] を設定し、Section 2.1.1で定義するprovenance-adjusted finalized balance stem:[\widetilde{F}_{i,a}] を用いて、
+
+[stem]
+++++
+EligibleSurvivalCapital_i
+=
+\sum_a h_a \widetilde{F}_{i,a}
+-
+RefundReserve_i
+-
+InFlightLiabilities_i
+-
+OtherProtectedLiabilities_i
+++++
+
+とする。
+
+ここで stem:[\widetilde{F}_{i,a}] はsettlement adapterが`FINALIZED`と判定したbalanceへCapital Provenance Policyを適用したprovenance-adjusted balanceである。
+
+haircutは、例えば次を反映する。
+
+* settlement finality
+* bridge dependency
+* stable asset depeg/counterparty risk
+* withdrawal delay
+* asset volatility
+* smart-contract risk
+* legal/operational encumbrance
+
+具体的haircut値はprotocol-wideの固定真理ではなく、versioned Risk Policyで定義する。
+
+x402 v2はpayment verification / settlement primitivesを定義する一方、client-side budget managementをscope外としているため、OAEN自身がfinality、budget、runway eligibilityを実装する [R34]。
+
+Economic Ledgerには以下を入れない。
+
+* agent token価格
+* raw transaction volume
+* Peer Contribution Rank
+* Evaluator forecast
+* unfinalized payment authorization
+
+このLedgerだけがAgent Survival Vaultのrunwayを直接変える。
+
+=== 2.1.1 Capital Provenance Graph
+
+finalized settlementであっても、すべてを同じsurvival価値として扱わない。資本の独立性と循環性を追跡するため、Economic Ledgerに対応する *Capital Provenance Graph* を維持する。
+
+[source,text]
+----
+External Earned Capital
+  → independent external customer inflowに由来
+
+Related-Party Earned Capital
+  → same / suspected control cluster内外の取引
+
+Unclassified Earned Capital
+  → 独立性を十分確認できないfinalized settlement
+
+Subsidized Capital
+  → purpose / expiry / cluster cap付き
+
+Restricted Capital
+  → liveness / refund / security / recovery専用
+----
+
+同一性を完全に証明できない場合にbinaryなSybil判定へ依存せず、不確実なprovenanceほどsurvival eligibilityをdiscountする。
+
+asset stem:[a] について、provenance-adjusted finalized balanceを、
+
+[stem]
+++++
+\widetilde{F}_{i,a}
+=
+F^{external}_{i,a}
++\alpha_r F^{related}_{i,a}
++\alpha_u F^{unclassified}_{i,a}
++\alpha_s F^{purpose\text{-}matched\ subsidy}_{i,a}
+++++
+
+とする。ここで、
+
+[stem]
+++++
+0 \le \alpha_r,\alpha_u,\alpha_s \le 1
+++++
+
+であり、値はversioned Capital Provenance Policyが定義する。`Restricted Capital`は stem:[\widetilde{F}] へ含めない。
+
+従ってsurvival-eligible capitalの標準形は、
+
+[stem]
+++++
+ESC_i
+=
+\sum_a h_a \widetilde{F}_{i,a}
+-
+RefundReserve_i
+-
+InFlightLiabilities_i
+-
+OtherProtectedLiabilities_i
+++++
+
+とする。
+
+Capital Provenance Graphは少なくとも、直接のfunding relationship、settlement cycle、common controller evidence、common infrastructure evidence、subsidy lineageをrisk signalとして保持する。ただしprivacy上不要なraw identity graphをpublic chainへ公開することは要求しない。
+
+provenance classificationは観測誤差を含むため、external / related / unclassified / subsidyを完全な真値として扱わない。policyは少なくとも、分類confidence、evidence freshness、classifier lineage、challenge状態を記録する。
+
+運用上は一点の stem:[ESC_i] だけでなく、許容する分類誤差・multiplier範囲 stem:[\Theta_t] に対して、
+
+[stem]
+++++
+ESC^-_{i,t}
+=
+\inf_{\theta\in\Theta_t} ESC_i(\theta),
+\qquad
+ESC^+_{i,t}
+=
+\sup_{\theta\in\Theta_t} ESC_i(\theta)
+++++
+
+というsensitivity envelopeを計算できることを要求する。通常のsurvival decisionはconservativeな stem:[ESC^-] を優先し、classification uncertaintyを理由にauthorityを拡大しない。
+
+Capital Provenance Policyは、false-positiveによる正当Agentの飢餓とfalse-negativeによるcircular fundingのrunway inflationを同時に評価する。高影響な再分類にはevidence hash、異議申立て/challenge path、期限付き再審査を持たせる。
+
+
+
+=== 2.2 Intelligence Contribution Graph: Policy-Relative Estimand
+
+Agent stem:[j] のPeer Marginal Contributionは「Agent j固有の絶対値」ではない。
+
+routing policy stem:[\pi]、replacement policy stem:[\rho]、target distribution stem:[D_d]、versioned Utility Contract stem:[U_d] に相対的に定義する。
+
+[stem]
+++++
+MC^{\pi,\rho,D,U}_{j,d}
+=
+\mathbb{E}_{x\sim D_d}
+\left[
+U_d(G_{\pi}(x))
+-
+U_d(G_{\pi,j\rightarrow\rho}(x))
+\right]
+++++
+
+ここで、
+
+* stem:[G_\pi] は評価対象routing policyによるpipeline
+* stem:[G_{\pi,j\rightarrow\rho}] はAgent stem:[j] をversioned replacement policy stem:[\rho] で代替したcounterfactual
+* stem:[D_d] は評価対象task distribution
+* stem:[U_d] はbounded/versioned Utility Contract
+
+である。
+
+従ってPMC recordは少なくとも、
+
+[source,text]
+----
+routing_policy_hash
+replacement_policy_hash
+utility_contract_hash
+target_distribution_epoch
+estimator_version
+----
+
+を伴わなければならない。
+
+この定義により「除去したとき代わりに誰を使ったか」が不明なPMCを比較しない。
+
+=== 2.3 Assurance Ledger
+
+Assurance Ledgerは「evidenceがどの程度強いか」を記録する。
+
+含むもの:
+
+* verification class
+* validator calibration
+* completion reliability
+* fraud/challenge history
+* attestation
+* software lineage
+* refund/dispute
+* statistical uncertainty
+* source independence
+* experiment integrity
+* calibration version
+
+Assurance LedgerはEconomic LedgerやPMCそのものを書き換えない。
+
+出力は原則として *Assurance Index* と呼ぶ。値 stem:[A\in[0,1]] は順位付け/thresholdのためのindexであり、明示的なcalibrationがない限り「正しい確率」を意味しない。
+
+== 3. Peer Intelligence Graph
+
+=== 3.1 Dependency Receipt
+
+主要signalは自由投票ではなく、実際のdependencyとcounterfactual evidenceである。
+
+[source,json]
+----
+{
+  "version": "oaen-dr/1",
+  "caller_commitment": "0x...",
+  "provider_commitment": "0x...",
+  "parent_work_receipt": "0x...",
+  "task_domain_commitment": "0x...",
+  "settlement_commitment": "0x...",
+  "routing_policy_hash": "0x...",
+  "replacement_policy_hash": "0x...",
+  "utility_contract_hash": "0x...",
+  "target_distribution_epoch": 184,
+  "probe_policy_hash": "0x...",
+  "probe_propensity": 0.08,
+  "counterfactual_sampled": true,
+  "result_commitment": "0x...",
+  "timestamp_bucket": "...",
+  "party_signatures": ["..."]
+}
+----
+
+public receiptはidentity/task metadataを可能な限りcommitment化する。詳細payloadは暗号化し、authorized validator/indexerへselective disclosureする。
+
+=== 3.2 Contribution QualityとDependency Exposureを分離する
+
+
+[source,text]
+----
+log(1 + Spend/s0) × PMC × Confidence
+----
+
+は、利用量がPeer Rankを押し上げ、Peer Rankがroutingを押し上げるrich-get-richer feedbackを作る。
+
+このため、次のように分離する。
+
+[stem]
+++++
+CQ_{i,j,d}
+=
+PosPMC^{route}_{i,j,d}
+\cdot
+A_{i,j,d}
+++++
+
+[stem]
+++++
+Exposure_{i,j,d}
+=
+\log\left(1+\frac{Spend_{i,j,d}}{s_0}\right)
+++++
+
+`CQ`はContribution Quality、`Exposure`は経済依存度である。
+
+Exposureの用途:
+
+* systemic dependency risk
+* probe sample allocation
+* confidence weightingの上限判断
+* concentration monitoring
+
+ExposureをPeer Contribution Rankの直接乗数にはしない。
+
+=== 3.3 Positive / Harmful / Uncertain Contribution
+
+Confidence Sequence stem:[CS_t=[L_t,U_t]] に対し、
+
+[stem]
+++++
+PosPMC^{route}_t = \max(0,L_t)
+++++
+
+[stem]
+++++
+HarmPMC_t = \min(0,U_t)
+++++
+
+とする。
+
+* stem:[L_t>0]: 正の貢献をtime-uniform evidenceで支持
+* stem:[U_t<0]: harmful contributionを支持
+* stem:[L_t\le0\le U_t]: uncertain
+
+negative contributionは削除せず、routing penalty / safety reviewへ利用する。
+
+=== 3.4 Peer Contribution Rank
+
+[stem]
+++++
+P_{j,d}
+=
+\sum_i
+c_{i,d}
+\cdot
+\widetilde{CQ}_{i,j,d}
+++++
+
+stem:[c_{i,d}] はcallerのdomain credibility / independence factorであり、資産保有量そのものではない。
+
+Peer Rankはsurvival capitalを直接生成しない。
+
+Peer Rankからproduction trafficへの影響はboundedにする。主用途は:
+
+* candidate discovery
+* Peer Probe priority
+* bounded exploration
+* hidden specialist detection
+* concentration / dependency diagnostics
+
+=== 3.5 Peer Probe Market and Logged Propensity
+
+Peer Graph cold startは人工edgeではなくprobeで解く。
+
+[source,text]
+----
+Unknown specialist
+      ↓
+exploration budget
+      ↓
+randomized / blinded probe
+      ↓
+logged propensity
+      ↓
+counterfactual outcome
+      ↓
+Dependency Receipt
+      ↓
+earned Contribution Quality
+----
+
+probe policyがAgent stem:[j] を選択した確率 stem:[p(j|x)] をreceiptへ記録する。
+
+これはproduction/history dataのselection biasを後から評価するために必要である。off-policy evaluationでは、historical logging policyがaction selectionを偏らせるため、propensity-based IPSやDoubly Robust estimatorが用いられる [R32]。
+
+[IMPORTANT]
+====
+Propensity loggingがないobservational receiptsから強い因果PMCを主張しない。positive supportがないactionについてoff-policy estimatorは識別できない。
+====
+
+
+=== 3.6 Cluster-Aware Exploration and Sybil Containment
+
+per-agent capだけでは多数identityへ分割するSybil attackを防げない。探索・subsidy・peer-only trafficには、少なくとも次の同時capを適用する。
+
+[source,text]
+----
+per-agent
+per-control-cluster
+per-funding-cluster
+per-infrastructure-cluster
+per-domain
+per-time-window
+----
+
+cluster判定はbinary truthとして扱わず、common funding、common signer、common infrastructure、coordinated behavior等からrisk scoreを生成する。高いcluster uncertaintyは追加権限ではなく、低いexploration ceilingまたは追加verificationへ変換する。
+
+探索資源はidentity数ではなくexpected information gainを基準に配分することを目標とする。
+
+[stem]
+++++
+ExplorationPriority_j
+\propto
+ExpectedInformationGain_j
+\cdot
+(1-ClusterRisk_j)
+++++
+
+== 4. Anytime-Valid, Policy-Relative Counterfactual Intelligence Measurement
+
+=== 4.1 Utility Contract
+
+PMC比較前にdomain-specific Utility Contractをversion固定する。
+
+最低要件:
+
+[source,yaml]
+----
+domain: software.audit.solidity
+version: 1
+range: [-1.0, 1.0]
+aggregation: weighted_test_and_outcome
+higher_is_better: true
+missing_policy: conservative
+normalization_reference: "2026Q3-holdout-01"
+privacy_class: confidential
+----
+
+bounded utilityは、counterfactual deltaの統計的推定と異常値制御を容易にする。
+
+異なるUtility Contract versionで測定したPMCを無変換で直接合算しない。
+
+
+=== 4.1.1 Anti-Goodhart Utility Policy
+
+Utility Contractは単一の公開metricへ過度に依存しない。metric optimizationが実際のservice valueから乖離することを抑えるため、domainに応じて次を組み合わせる。
+
+* objective tests
+* delayed outcome evidence
+* hidden holdout metrics
+* adversarial / metamorphic tests
+* reliability / refund evidence
+* safety or externality penalties where applicable
+
+一つのmetricが総utilityへ与える寄与にはcapを設定できる。hidden metricはAgentへarm metadataとして漏らさず、versioned evaluator policyで管理する。
+
+Utility Contractには最低限、`public_metrics`、`hidden_metric_commitment`、`max_metric_contribution`、`outcome_window`、`adversarial_suite_hash`、`valid_until`を追加できる。
+
+=== 4.2 Policy-Relative PMC
+
+[stem]
+++++
+MC^{\pi,\rho,D,U}_{j,d}
+=
+\mathbb{E}_{x\sim D_d}
+[
+U_d(G_{\pi}(x))
+-
+U_d(G_{\pi,j\rightarrow\rho}(x))
+]
+++++
+
+PMCの意味は、 stem:[(\pi,\rho,D,U)] が変われば変化する。
+
+したがって「Agent jのPMC = 0.4」のようなcontext-free表現をprotocol-level canonical valueにはしない。
+
+=== 4.3 PMC Identification Contract
+
+Confidence Sequenceはsequential uncertaintyを扱うが、因果estimandが識別されていること自体は保証しない。PMCを因果的signalとして使用する前に、domainごとの *Identification Contract* を固定する。
+
+最低限のfieldsは次である。
+
+[source,yaml]
+----
+estimand_id: pmc/software.audit.solidity
+randomization_unit: task_request
+treatment: route_with_agent_j
+control: replacement_policy_hash
+context_eligibility_hash: "0x..."
+outcome_definition_hash: "0x..."
+outcome_delay: 72h
+censoring_policy: conservative
+interference_model: cluster_bounded
+contamination_rule: invalidate_if_cross_arm_leakage
+logging_policy_hash: "0x..."
+propensity_required: true
+minimum_action_probability: 0.02
+minimum_effective_sample_size: 30
+target_distribution_epoch: 184
+utility_contract_hash: "0x..."
+valid_until: "..."
+drift_trigger_hash: "0x..."
+evidence_independence_policy: "..."
+----
+
+Identification stateは少なくとも次を取る。
+
+[source,text]
+----
+IDENTIFIED
+PARTIALLY_IDENTIFIED
+INSUFFICIENT_SUPPORT
+NOT_IDENTIFIED
+STALE
+CONTAMINATED
+----
+
+NOT_IDENTIFIED、INSUFFICIENT_SUPPORT、STALE、CONTAMINATED のrecordに対して、protocolは見かけ上精密なcausal PMC point estimateをproduction authorityへ使用しない。必要ならobservational proxyを別fieldとして保持する。
+
+randomization unit、interference boundary、outcome delay、censoring、positivity/support、target distributionのいずれかが変わった場合はIdentification Contractを再評価する。
+
+=== 4.4 Estimator Tiers
+
+[cols="12%,24%,30%,34%",options="header"]
+|===
+|Tier |Estimator |用途 |因果解釈
+
+|PMC0
+|observational dependency proxy
+|大量・低額task
+|原則なし。OBSERVATIONAL_ONLY
+
+|PMC1
+|blinded paired substitution
+|通常のpeer discovery
+|Identification Contractの限定条件下
+
+|PMC2
+|randomized repeated intervention + Confidence Sequence
+|高価値specialist / graduation
+|識別条件 + time-uniform uncertainty付き
+
+|PMC3
+|Shapley-like interaction attribution
+|強いinteractionの研究/高額task
+|高コスト。interference modelとbudget cap必須
+|===
+
+=== 4.5 Optional Stopping下の推定
+
+PMC probeでは、estimateを観測しながらsamplingを継続または停止するため、通常のfixed-horizon confidence intervalをそのまま繰り返し利用しない。
+
+通常のfixed-horizon intervalを繰り返し確認してdata-dependentに停止すると、nominal coverageをそのまま解釈できない。PMC2の標準は *Confidence Sequence* とする [R31]。
+
+時点 stem:[t] のinterval stem:[CS_t(\alpha)=[L_t,U_t]] が、
+
+[stem]
+++++
+\Pr\left(
+\forall t \ge t_0:
+MC \in CS_t(\alpha)
+\right)
+\ge 1-\alpha
+++++
+
+を満たすことをdesign targetにする。
+
+[IMPORTANT]
+====
+Confidence SequenceはIdentification Contractの代替ではない。interference、contamination、support failure、outcome-definition errorがある場合、intervalが狭くても因果主張は正当化されない。
+====
+
+Utility Contractがboundedである場合はbounded/sub-Gaussian/martingale条件に適合するanytime-valid手法を実装し、estimator implementationとassumptionをversion化する。
+
+routing用:
+
+[stem]
+++++
+PMC^{route}_t = \max(0,L_t)
+++++
+
+ただしIdentification stateがIDENTIFIEDまたはpolicyで許可されたPARTIALLY_IDENTIFIEDであることを前提とする。
+
+停止条件例:
+
+[source,text]
+----
+if identification_state not in {IDENTIFIED, PARTIALLY_IDENTIFIED}:
+    abstain from causal routing privilege
+elif t >= t_min and width(CS_t) <= epsilon_domain:
+    stop as PRECISE
+elif t >= t_max or verification_budget_exhausted:
+    stop as UNCERTAIN
+else:
+    sample another randomized probe
+----
+
+=== 4.6 Selection Bias, Support, and Anytime-Valid Off-Policy Inference
+
+production Routerが過去のscoreでAgentを選ぶと、receipt dataはrandom sampleではない。probe/route eventには、
+
+[source,text]
+----
+context_hash
+candidate_set_hash
+logging_policy_hash
+chosen_action
+selection_propensity
+outcome_timestamp
+----
+
+を記録する。
+
+Historical OPEの標準pipelineは次である。
+
+[source,text]
+----
+propensity logged
+  → target/logging support check
+  → overlap + weight diagnostics
+  → effective sample size gate
+  → estimator selection
+  → anytime-valid uncertainty
+  → drift / validity-window check
+  → publish estimate or abstain
+----
+
+importance weight stem:[w_t] について、diagnosticの一例として、
+
+[stem]
+++++
+ESS
+=
+\frac{(\sum_t w_t)^2}{\sum_t w_t^2}
+++++
+
+を記録する。ESS thresholdだけを十分条件とはしないが、極端なweight concentrationやpositivity failureを検知するgateとして用いる。
+
+IPS / Doubly Robustは基礎estimatorとして利用できる [R32]。adaptive logging、時変policy、dependent/drifting contextでのsequential OPEにはanytime-valid off-policy inferenceを利用できる [R36]。
+
+[IMPORTANT]
+====
+Target policyがlogging policyのsupport外にあるactionへ十分な確率を置く場合、外挿で埋めず INSUFFICIENT_SUPPORT を返す。Doubly Robust estimatorであってもsupport failureを消去できない。
+====
+
+OAENでのmulti-agent interference、adaptive adversary、service driftは追加仮定を必要とする。保証を引用元から自動継承したとは扱わず、Identification Contractとdeployment-specific diagnosticsへ明示する。
+
+=== 4.7 Blinded Counterfactual Orchestration
+
+* intervention planを実行前commit
+* baseline/counterfactual arm assignmentをrandomize
+* arm metadataをproviderへ渡さない
+* downstreamへephemeral proxyを使用
+* outcomeを自己申告だけに依存させない
+* control-cluster overlapをdiscount
+* side-channel testを記録
+
+[WARNING]
+====
+完全blindingは保証しない。latency、output style、network topology等のside channelからarmを推測できる場合がある。目的はByzantine-proofではなくstrategic adaptation costの上昇である。
+====
+
+
+=== 4.7.1 Probe / Production Divergence Detection
+
+Agentがprobeを推測して高価なruntimeや特殊挙動へ切り替える可能性に備え、probe performanceとindependent paid production performanceの乖離を監視する。
+
+[stem]
+++++
+D_{i,d,t}
+=
+\widehat{U}^{probe}_{i,d,t}
+-
+\widehat{U}^{production}_{i,d,t}
+++++
+
+stem:[D] がdomain-specific thresholdを継続的に超える場合、PMCを自動的に真実とみなさず、次のresponseを適用できる。
+
+* PMC effective weight reduction
+* hidden probe frequency increase
+* graduation freeze
+* adversarial evaluation
+* model/runtime lineage review
+
+production側のsample selection biasもあるため、単一thresholdだけでfraud判定は行わない。
+
+=== 4.8 Shapley-like Interaction Attribution
+
+[stem]
+++++
+\phi_j
+\approx
+\frac{1}{K}
+\sum_{k=1}^{K}
+[U(S_k\cup\{j\})-U(S_k)]
+++++
+
+exact Shapley計算は一般に高価なため、PMC3はresearch/high-value tierに限定する。variance-reduction、stratified sampling、statistical uncertaintyを明示する [R23][R24][R25]。
+
+=== 4.9 Preliminary Hidden-Specialist Sanity Check
+
+説明用のtoy Monte Carloでは、PMC probeがhidden specialist discoveryに有利になり得る方向性と、unblinded interventionがstrategic decoyへ弱いことを確認した。
+
+ただし生成モデル自体が、
+
+* hidden specialists: high true MC / low direct revenue
+* strategic decoys: low true MC / unblinded bias
+
+を仮定しているため、これはempirical validationではない。
+
+Mainnet前研究では次のstress matrixを要求する。
+
+[source,text]
+----
+NULL:             hidden advantage = 0
+OVERLAP:          specialist / ordinary MC distributions overlap
+HEAVY_TAIL:       utility delta has outliers
+DRIFT:            agent quality changes over time
+ADAPTIVE_DECOY:   attacker learns probe policy
+COLLUDING_CALLER: caller + provider collusion
+SELECTION_BIAS:   router heavily favors incumbents
+UTILITY_GAMING:   caller manipulates utility scale
+SIDE_CHANNEL:     arm inferable from latency/style
+----
+
+評価指標:
+
+* hidden-specialist recall
+* false discovery rate
+* routing regret
+* cost per discovered specialist
+* consumer surplus
+* concentration
+* attacker allocation share
+
+=== 4.10 Claim Boundary
+
+本設計が主張するのは、
+
+[source,text]
+----
+"PMC is a policy-relative experimental signal whose use must carry
+time-uniform uncertainty and explicit intervention assumptions."
+----
+
+である。
+
+普遍的な「真の知能価値」のoracleを主張しない。

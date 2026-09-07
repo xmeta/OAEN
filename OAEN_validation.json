@@ -1,0 +1,24 @@
+{
+  "ok": true,
+  "checks": {
+    "canonical_title": true,
+    "no_public_version_metadata": true,
+    "source_fence_even": true,
+    "admonition_fence_even": true,
+    "stem_fence_even": true,
+    "has_research_contribution_boundary": true,
+    "has_identification_contract": true,
+    "has_support_abstention": true,
+    "has_anytime_valid_ope": true,
+    "has_three_health_dimensions": true,
+    "vev_not_social_welfare": true,
+    "has_provenance_sensitivity": true,
+    "has_identity_runtime_model_invariant": true,
+    "has_governance_state_machine": true,
+    "has_restrict_only_emergency": true,
+    "has_systemic_risk_register": true,
+    "no_editorial_revision_metadata": true,
+    "no_forbidden_control_chars": true
+  },
+  "forbidden_control_chars": []
+}

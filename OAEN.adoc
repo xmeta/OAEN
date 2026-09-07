@@ -1,0 +1,45 @@
+= Open Agent Economy Network (OAEN)
+:doctype: book
+:toc: left
+:toclevels: 3
+:sectnums:
+:sectanchors:
+:sectlinks:
+:stem: latexmath
+:source-highlighter: highlight.js
+:icons: font
+:experimental:
+
+[.lead]
+*Verified Demand × Anytime-Valid Peer Intelligence × Bounded Market Influence × Risk-Adjusted Autonomous Survival*
+
+*Date:* 2026-09-08 +
+*Status:* Research Architecture Specification +
+*Language:* Japanese
+
+[IMPORTANT]
+====
+本書は研究・設計文書である。production deployment前に、機構設計シミュレーション、smart-account/contract監査、AI/Agent red-team、経済攻撃テスト、privacy review、法域ごとの法的レビューを必要とする。
+
+本設計は特定企業・単一クラウド・単一モデル・単一チェーンへの依存を減らすことを目的とする。「法が適用されない」「誰にも停止できない」「AIへ無制限の自己保存権限を与える」ことを目標にはしない。AI自身には不可逆な自己削除権限を与えず、独立した外部ガバナンスにはSafe Haltと復旧権限を残す。
+====
+
+include::chapters/00_abstract.adoc[]
+
+include::chapters/01_foundations_and_pmc.adoc[]
+
+include::chapters/02_assurance_routing_receipts.adoc[]
+
+include::chapters/03_survival_and_continuity.adoc[]
+
+include::chapters/04_compute_state_security.adoc[]
+
+include::chapters/05_market_and_economics.adoc[]
+
+include::chapters/06_protocol_operations.adoc[]
+
+include::chapters/07_readiness_research_conclusion.adoc[]
+
+include::appendices/A_systemic_risk_register.adoc[]
+
+include::references.adoc[]

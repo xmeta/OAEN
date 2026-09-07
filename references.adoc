@@ -1,0 +1,122 @@
+== References
+
+=== Bittensor Primary Source
+
+[BT1] Yuma Rao, Jacob Steeves, Ala Shaabana, Daniel Attevelt, Matthew McAteer, _BitTensor: A Peer-to-Peer Intelligence Market_, arXiv:2003.03917 [cs.LG], 2020. +
+https://arxiv.org/abs/2003.03917 +
+本書ではpeer ranking、information-theoretic pruning significance、connectivity-based collusion resistance、bonds、conditional computation、knowledge distillationを参照する。
+
+[R1] Bittensor, _Core Dynamic TAO Concepts_. +
+https://docs.learnbittensor.org/dynamic-tao/dtao-guide
+
+[R2] OpenTensor / Bittensor, _Weight Copying in Bittensor_. +
+https://docs.learnbittensor.org/papers/BT_Weight_Copier-29May2024.pdf
+
+[R3] OpenTensor / Bittensor, _Consensus-based Weights / Liquid Alpha_. +
+https://docs.learnbittensor.org/papers/BT-Consensus-based-Weights.pdf
+
+[R4] Lingyun Zhang, Shang Shang, _AI Agent Economics: Can Autonomous Economic Behavior Emerge among AI Agents under Minimal External Conditions?_, arXiv:2608.03076, 2026. +
+https://arxiv.org/abs/2608.03076
+
+[R5] Omar Inverso, Emilio Tuosto, Dragisa Zunic, _Fundamental market design as a layer of AI-agent alignment_, arXiv:2607.09702, 2026. +
+https://arxiv.org/abs/2607.09702
+
+[R6] De Rossi et al., _ERC-8004: Trustless Agents_, Standards Track ERC, status Draft; accessed 2026-09-08. +
+https://eips.ethereum.org/EIPS/eip-8004
+
+[R7] x402 Documentation, _Welcome to x402_. +
+https://docs.x402.org/introduction
+
+[R8] Chishti, Oyinloye, Li, _AgentReputation: A Decentralized Agentic AI Reputation Framework_, arXiv:2605.00073 / FSE 2026. +
+https://arxiv.org/abs/2605.00073
+
+[R9] Zhao, Chen, Zhou, _It Takes Two: A Peer-Prediction Solution for Blockchain Verifier's Dilemma_, arXiv:2406.01794. +
+https://arxiv.org/abs/2406.01794
+
+[R10] ethereum.org, _AI agents on Ethereum_. +
+https://ethereum.org/ai-agents/
+
+[R11] ERC-6900, _Modular Smart Contract Accounts_. +
+https://eips.ethereum.org/EIPS/eip-6900
+
+[R12] Thananjeyan et al., _Resource Allocation in Multi-armed Bandit Exploration_, arXiv:2011.00330. +
+https://arxiv.org/abs/2011.00330
+
+[R13] Akash Network Documentation. +
+https://akash.network/docs/
+
+[R14] io.net Documentation. +
+https://io.net/docs/
+
+[R15] IPFS Docs, _Persistence, permanence, and pinning_. +
+https://docs.ipfs.tech/concepts/persistence/
+
+[R16] OWASP, _AI Agent Security Cheat Sheet_. +
+https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html
+
+[R17] _SoK: Security of Autonomous LLM Agents in Agentic Commerce_, arXiv:2604.15367, 2026. +
+https://arxiv.org/abs/2604.15367
+
+
+[R18] European Union, _Regulation (EU) 2024/1689 (AI Act)_, Article 2, consolidated text accessed 2026-09-08. +
+https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng
+
+[R19] European Union, _Regulation (EU) 2023/1114 on Markets in Crypto-assets (MiCA)_, Recital 22. +
+https://eur-lex.europa.eu/legal-content/EN/ALL/?uri=celex:32023R1114
+
+[R20] FATF, _Seventh Targeted Update on Implementation of the FATF Standards on Virtual Assets/VASPs_, 16 July 2026. +
+https://www.fatf-gafi.org/en/publications/Fatfrecommendations/targeted-updated-virtualassets-vasps-2026.html
+
+[R21] Tilmann Gneiting, Adrian E. Raftery, _Strictly Proper Scoring Rules, Prediction, and Estimation_, Journal of the American Statistical Association 102(477), 2007. +
+https://doi.org/10.1198/016214506000001437
+
+[R22] Kartik Waghmare, Johanna Ziegel, _Proper Scoring Rules for Estimation and Forecast Evaluation_, Annual Review of Statistics and Its Application 13, 2026. +
+https://doi.org/10.1146/annurev-statistics-042424-050626
+
+[R23] Mengmeng Wu et al., _Variance reduced Shapley value estimation for trustworthy data valuation_, arXiv:2210.16835. +
+https://arxiv.org/abs/2210.16835
+
+[R24] Mengmeng Wu et al., _Uncertainty Quantification of Data Shapley via Statistical Inference_, arXiv:2407.19373. +
+https://arxiv.org/abs/2407.19373
+
+[R25] Rory Mitchell et al., _Sampling Permutations for Shapley Value Estimation_, arXiv:2104.12199. +
+https://arxiv.org/abs/2104.12199
+
+[R26] Md. Abdul Awal, Mrigank Rochan, Chanchal K. Roy, _A Metamorphic Testing Perspective on Knowledge Distillation for Language Models of Code: Does the Student Deeply Mimic the Teacher?_, arXiv:2511.05476, 2025. +
+https://arxiv.org/abs/2511.05476
+
+[R27] Munawar Hasan, _Bounded Behavioral Indistinguishability for Black-Box LLM Distillation_, arXiv:2605.30448, 2026. +
+https://arxiv.org/abs/2605.30448
+
+[R28] FATF, _Targeted Report on Regulatory Challenges from Decentralised Finance (DeFi)_, 21 July 2026. +
+https://www.fatf-gafi.org/en/news/targeted-report-decentralised-finance-2026.html
+
+[R29] Bittensor Documentation, _Understanding Neurons_. +
+https://docs.learnbittensor.org/learn/bittensor-building-blocks/
+
+[R30] Bittensor, _Consensus-based Weights / Yuma Consensus_ and validator→miner weight notation. +
+https://docs.learnbittensor.org/papers/BT-Consensus-based-Weights.pdf
+
+
+[R31] Steven R. Howard, Aaditya Ramdas, Jon McAuliffe, Jasjeet Sekhon, _Time-uniform, nonparametric, nonasymptotic confidence sequences_, arXiv:1810.08240. +
+https://arxiv.org/abs/1810.08240
+
+[R32] Miroslav Dudík, John Langford, Lihong Li, _Doubly Robust Policy Evaluation and Learning_, arXiv:1103.4601, 2011. +
+https://arxiv.org/abs/1103.4601
+
+[R33] Siyu Chen, Jibang Wu, Yifan Wu, Zhuoran Yang, _Learning to Incentivize Information Acquisition: Proper Scoring Rules Meet Principal-Agent Model_, Proceedings of ICML 2023, PMLR 202:5194–5218. +
+https://proceedings.mlr.press/v202/chen23ah.html
+
+[R34] x402 Foundation, _X402 Protocol Specification, Protocol Version 2_, accessed 2026-09-08. +
+https://github.com/x402-foundation/x402/blob/main/specs/x402-specification-v2.md
+
+[R35] ERC-8004 Contracts, _ERC8004SPEC — Trustless Agents_, status: Draft, created 2025-08-13, accessed 2026-09-08. +
+https://github.com/erc-8004/erc-8004-contracts/blob/master/ERC8004SPEC.md
+
+[R36] Ian Waudby-Smith, Lili Wu, Aaditya Ramdas, Nikos Karampatziakis, Paul Mineiro, _Anytime-valid off-policy inference for contextual bandits_, arXiv:2210.10768, 2022. +
+https://arxiv.org/abs/2210.10768
+
+[NOTE]
+====
+Bittensor由来の数式・概念をOAENへ適用した部分のうち、Dependency Receipt、policy-relative Peer Marginal Contribution、Assurance Index、Evaluator Information Bond、Distilled Continuity Artifactは本書の設計提案であり、Bittensor原論文がこれらのOAEN実装を直接提案しているわけではない。
+====

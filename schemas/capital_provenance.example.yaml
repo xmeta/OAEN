@@ -1,0 +1,40 @@
+schema: oaen-capital-provenance/1
+agent_root_id: "0x..."
+epoch: 184
+policy_hash: "0x..."
+assets:
+  - asset: "USDC"
+    chain: "example-chain"
+    finalized_amount: 1000.0
+    provenance:
+      external: 700.0
+      related_party: 120.0
+      unclassified: 80.0
+      purpose_matched_subsidy: 100.0
+    multipliers:
+      related_party: 0.25
+      unclassified: 0.50
+      purpose_matched_subsidy: 1.00
+    risk_haircut: 0.95
+cluster_signals:
+  funding_cluster_risk: 0.10
+  infrastructure_cluster_risk: 0.20
+  control_cluster_risk: 0.15
+
+classification:
+  classifier_lineage: "sha256:..."
+  evidence_freshness_seconds: 3600
+  confidence:
+    external: 0.94
+    related_party: 0.80
+    unclassified: 0.60
+  challenge_state: none
+
+sensitivity:
+  multiplier_ranges:
+    related_party: [0.0, 0.35]
+    unclassified: [0.25, 0.60]
+    purpose_matched_subsidy: [0.75, 1.00]
+  esc_lower_bound: 0.0
+  esc_upper_bound: 0.0
+  decision_basis: lower_bound
