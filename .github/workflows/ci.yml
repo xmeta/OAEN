@@ -59,3 +59,11 @@ jobs:
         run: |
           python3 simulations/core-pilot/continuity_privacy.py > /tmp/continuity-privacy-evidence.json
           diff -u evidence/core-pilot/continuity-privacy-evidence.json /tmp/continuity-privacy-evidence.json
+
+      - name: Test deterministic policy red-team boundary
+        run: python3 -m unittest tests/test_security_redteam.py
+
+      - name: Regenerate policy red-team evidence
+        run: |
+          python3 simulations/core-pilot/security_redteam.py > /tmp/policy-redteam-evidence.json
+          diff -u evidence/core-pilot/policy-redteam-evidence.json /tmp/policy-redteam-evidence.json
