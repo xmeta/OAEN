@@ -62,13 +62,19 @@ class GateValidatorTests(unittest.TestCase):
                     "No implementation authorship or financial "
                     "interest in the audited deployment."
                 ),
+                "qualification_basis": (
+                    "Independent smart-contract security review "
+                    "experience for EVM contracts."
+                ),
             },
             "report_ref": "https://example.invalid/audit.pdf",
+            "report_sha256": "1" * 64,
             "findings": {
                 "critical_open": 0,
                 "high_open": 0,
                 "medium_open": 0,
                 "low_open": 0,
+                "informational_open": 0,
                 "dispositions_ref": None,
                 "remediation_refs": [],
             },
@@ -147,6 +153,28 @@ class GateValidatorTests(unittest.TestCase):
         self.assertIn(
             "C4 disposition is not an approval",
             errors,
+        )
+
+    def test_c4_non_hex_commit_is_rejected(self):
+        evidence = self.valid_c4_evidence()
+        evidence["target"]["commit"] = "not-a-commit"
+
+        errors = self.validate_temp_c4(evidence)
+        self.assertIn(
+            "C4 target.commit must be a 40-hex Git commit",
+            errors,
+        )
+
+    def test_c4_report_sha256_is_required(self):
+        evidence = self.valid_c4_evidence()
+        evidence["report_sha256"] = None
+
+        errors = self.validate_temp_c4(evidence)
+        self.assertTrue(
+            any(
+                "report_sha256" in error
+                for error in errors
+            )
         )
 
     def valid_c9_evidence(self):

@@ -36,7 +36,7 @@
     "source": "contracts/evm/src/OAENPolicyVault.sol",
     "source_hashes": {
       "AUDIT_SCOPE.adoc": "26b1cce756ed6709861f9ef1812ee086f3afb247eff5eb87dee576c89a236ea5",
-      "SEVERITY_RUBRIC.adoc": "230695d5cfda61bc3965562de41cb0b91d55bd01e46b28a6aa87d155699bd40b",
+      "SEVERITY_RUBRIC.adoc": "28e500e832cfcd2a70445093605b82171b8cf97ff1f8543a677ef4ec0399a241",
       "THREAT_MODEL.adoc": "d88428e0ddba84ccc157ba34804d8edd5a8e8710ee9755bff25d81cd7a5b5554",
       "TOOLCHAIN.lock": "cdc77a78fff26370437399923ab3b808b7df24d326c4e56783cf293c141050a5",
       "foundry.toml": "d6016a3638b84065801e581a54848b833b0c8e338db4220c5b09acca6bd9a76b",

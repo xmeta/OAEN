@@ -29,7 +29,8 @@
         "contracts/evm/AUDIT_SCOPE.adoc",
         "contracts/evm/THREAT_MODEL.adoc",
         "contracts/evm/TOOLCHAIN.lock",
-        "contracts/evm/SEVERITY_RUBRIC.adoc"
+        "contracts/evm/SEVERITY_RUBRIC.adoc",
+        "contracts/evm/AUDIT_HANDOFF.adoc"
       ],
       "reason": "Deployable OAENPolicyVault target is audit-ready and passes automated precheck; independent external audit remains required."
     },

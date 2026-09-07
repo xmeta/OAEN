@@ -1,0 +1,123 @@
+= OAEN Policy Vault External Audit Handoff
+:toc:
+:sectnums:
+
+== Objective
+
+This package is prepared for an independent security review of the Core Pilot `OAENPolicyVault` contract.
+
+The review is intended to satisfy OAEN Core Pilot gate C4 only after the final evidence record is completed and validated. Automated prechecks are supporting evidence, not a substitute for independent review.
+
+== Canonical materials
+
+[cols="1,2"]
+|===
+|Artifact |Purpose
+
+|`contracts/evm/src/OAENPolicyVault.sol`
+|Audited contract source
+
+|`contracts/evm/AUDIT_SCOPE.adoc`
+|Exact review scope, roles, invariants, known findings, and out-of-scope functionality
+
+|`contracts/evm/THREAT_MODEL.adoc`
+|Assets, trust boundaries, adversaries, attack surfaces, and accepted availability tradeoffs
+
+|`contracts/evm/SEVERITY_RUBRIC.adoc`
+|Severity and disposition rules used by the C4 gate
+
+|`contracts/evm/TOOLCHAIN.lock`
+|Pinned compiler/static-analysis toolchain
+
+|`evidence/core-pilot/c4-contract-precheck.json`
+|Automated Foundry/Slither pre-audit evidence and exact source hashes
+
+|`gates/core-pilot/C4-contract-audit.example.json`
+|Final independent-audit evidence schema
+|===
+
+== Required target pin
+
+The audit must identify an exact 40-hex Git commit in `xmeta/OAEN` and verify that the source hashes in the final C4 evidence exactly match the committed precheck evidence.
+
+A report against an earlier or later source revision does not satisfy C4 unless the final evidence is regenerated and the auditor confirms the reviewed revision.
+
+== Reproduction
+
+Install the pinned toolchain:
+
+[source,bash]
+----
+./tools/install_foundry.sh
+./tools/install_slither.sh
+----
+
+Run the precheck:
+
+[source,bash]
+----
+python3 tools/run_c4_contract_precheck.py \
+  --output /tmp/c4-contract-precheck.json
+
+diff -u \
+  evidence/core-pilot/c4-contract-precheck.json \
+  /tmp/c4-contract-precheck.json
+----
+
+The expected automated baseline is:
+
+* all Foundry tests pass;
+* at least two fuzz tests execute with at least 256 runs each;
+* Foundry High/Medium lint emits no diagnostics;
+* Slither reports no High or Medium findings;
+* only the explicitly documented Low/Informational finding set remains;
+* generated precheck evidence is byte-for-byte identical to the committed evidence.
+
+== Independent review expectations
+
+The reviewer should not restrict the assessment to scanner output. At minimum, independently analyze:
+
+* authority monotonicity and role separation;
+* session cap enforcement under boundary values and repeated actions;
+* one-way emergency pause semantics;
+* protected-reserve plus outstanding-liability accounting;
+* conservation of `totalClaimable` across multiple recipients;
+* claim ownership and withdrawal isolation;
+* checks-effects-interactions and reentrant recipient behavior;
+* reverting recipient behavior and atomic restoration;
+* timestamp boundary assumptions;
+* denial-of-service and griefing surfaces;
+* constructor/deployment misconfiguration;
+* event/accounting consistency;
+* any path that could create, duplicate, redirect, erase, or strand protected liabilities.
+
+== Required report metadata
+
+The final evidence must include:
+
+* auditor name or organization;
+* auditor qualification basis;
+* explicit independence statement;
+* exact Git commit;
+* exact component list;
+* report reference and SHA-256;
+* Critical/High/Medium/Low/Informational open counts;
+* disposition reference for any open Medium/Low findings;
+* remediation commit/PR references where applicable;
+* final disposition of `APPROVED` or `APPROVED_WITH_CONDITIONS`.
+
+== C4 blocking rule
+
+C4 cannot close when:
+
+* any Critical finding remains open;
+* any High finding remains open;
+* audited source hashes differ from the precheck target;
+* the report hash does not match the referenced report;
+* Medium/Low findings remain without disposition;
+* required audit metadata is missing;
+* the target commit is not explicitly pinned.
+
+== Change invalidation
+
+Any change to the audited contract, Foundry configuration, toolchain lock, tests, audit scope, threat model, or severity rubric changes the precheck source-hash set and requires the C4 evidence to be regenerated and, when security-relevant, re-reviewed by the auditor.
