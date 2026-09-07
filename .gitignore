@@ -1,1 +1,4 @@
 implementation/core-pilot/target/
+
+__pycache__/
+*.pyc
