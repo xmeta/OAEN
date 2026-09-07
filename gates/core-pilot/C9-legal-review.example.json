@@ -1,17 +1,126 @@
 {
   "schema": "oaen-c9-legal-review/1",
   "status": "PENDING",
-  "jurisdiction": null,
-  "deployment_entity": null,
+  "jurisdiction": {
+    "country_or_territory": null,
+    "subdivision": null
+  },
+  "deployment_entity": {
+    "legal_name": null,
+    "entity_type": null,
+    "place_of_establishment": null
+  },
+  "reviewed_scope": {
+    "architecture_commit": null,
+    "service_scope_ref": null,
+    "data_flow_ref": null,
+    "payment_flow_ref": null,
+    "authority_model_ref": null,
+    "c9_scope_ref": "legal/core-pilot/C9_REVIEW_SCOPE.adoc",
+    "jurisdiction_checklist_ref": "legal/core-pilot/JURISDICTION_CHECKLIST.adoc",
+    "scope_hashes": {}
+  },
   "reviewer": {
     "name_or_org": null,
-    "qualification_basis": null
+    "qualification_basis": null,
+    "independence_statement": null,
+    "review_date": null
   },
   "review_ref": null,
-  "regulated_activity_triggers": [],
-  "data_privacy_review": "UNREVIEWED",
-  "payment_financial_review": "UNREVIEWED",
-  "consumer_service_review": "UNREVIEWED",
+  "regulated_activity_triggers": [
+    {
+      "id": "payment_services",
+      "determination": "UNREVIEWED",
+      "rationale": null,
+      "authority_refs": [],
+      "required_controls": []
+    },
+    {
+      "id": "stored_value_or_money_transmission",
+      "determination": "UNREVIEWED",
+      "rationale": null,
+      "authority_refs": [],
+      "required_controls": []
+    },
+    {
+      "id": "custody_or_safeguarding",
+      "determination": "UNREVIEWED",
+      "rationale": null,
+      "authority_refs": [],
+      "required_controls": []
+    },
+    {
+      "id": "crypto_or_virtual_asset_activity",
+      "determination": "UNREVIEWED",
+      "rationale": null,
+      "authority_refs": [],
+      "required_controls": []
+    },
+    {
+      "id": "aml_or_sanctions_obligations",
+      "determination": "UNREVIEWED",
+      "rationale": null,
+      "authority_refs": [],
+      "required_controls": []
+    },
+    {
+      "id": "consumer_service_obligations",
+      "determination": "UNREVIEWED",
+      "rationale": null,
+      "authority_refs": [],
+      "required_controls": []
+    },
+    {
+      "id": "ai_specific_regulation",
+      "determination": "UNREVIEWED",
+      "rationale": null,
+      "authority_refs": [],
+      "required_controls": []
+    }
+  ],
+  "review_domains": {
+    "data_privacy": {
+      "status": "UNREVIEWED",
+      "rationale": null,
+      "authority_refs": []
+    },
+    "payment_financial": {
+      "status": "UNREVIEWED",
+      "rationale": null,
+      "authority_refs": []
+    },
+    "aml_sanctions": {
+      "status": "UNREVIEWED",
+      "rationale": null,
+      "authority_refs": []
+    },
+    "consumer_service": {
+      "status": "UNREVIEWED",
+      "rationale": null,
+      "authority_refs": []
+    },
+    "ai_regulation": {
+      "status": "UNREVIEWED",
+      "rationale": null,
+      "authority_refs": []
+    },
+    "cybersecurity": {
+      "status": "UNREVIEWED",
+      "rationale": null,
+      "authority_refs": []
+    },
+    "tax_accounting": {
+      "status": "UNREVIEWED",
+      "rationale": null,
+      "authority_refs": []
+    },
+    "contracting_agency": {
+      "status": "UNREVIEWED",
+      "rationale": null,
+      "authority_refs": []
+    }
+  },
+  "conditions": [],
   "deployment_disposition": "NOT_REVIEWED",
-  "conditions": []
+  "change_invalidation_acknowledged": false
 }

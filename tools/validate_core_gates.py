@@ -24,6 +24,29 @@ EXTERNAL_SCHEMAS = {
     "C10": "oaen-c10-production-pilot/1",
 }
 
+C9_REQUIRED_DOMAINS = {
+    "data_privacy",
+    "payment_financial",
+    "aml_sanctions",
+    "consumer_service",
+    "ai_regulation",
+    "cybersecurity",
+    "tax_accounting",
+    "contracting_agency",
+}
+C9_ALLOWED_DOMAIN_STATUSES = {
+    "CLEARED",
+    "CLEARED_WITH_CONDITIONS",
+}
+C9_ALLOWED_TRIGGER_DETERMINATIONS = {
+    "TRIGGERED",
+    "NOT_TRIGGERED",
+}
+C9_ALLOWED_CONDITION_STATUSES = {
+    "SATISFIED",
+    "CONTROLLED",
+}
+
 
 def gate_sort_key(gate_id: str) -> int:
     return int(gate_id[1:])
@@ -266,17 +289,74 @@ def validate_external_evidence(
                 )
 
     if gate_id == "C9":
+        jurisdiction = data.get("jurisdiction", {})
+        entity = data.get("deployment_entity", {})
+        scope = data.get("reviewed_scope", {})
+        reviewer = data.get("reviewer", {})
+
+        for name, value in (
+            ("jurisdiction", jurisdiction),
+            ("deployment_entity", entity),
+            ("reviewed_scope", scope),
+            ("reviewer", reviewer),
+        ):
+            if not isinstance(value, dict):
+                errors.append(f"C9 {name} must be an object")
+
+        if not isinstance(jurisdiction, dict):
+            jurisdiction = {}
+        if not isinstance(entity, dict):
+            entity = {}
+        if not isinstance(scope, dict):
+            scope = {}
+        if not isinstance(reviewer, dict):
+            reviewer = {}
+
         required = {
-            "jurisdiction": data.get("jurisdiction"),
-            "deployment_entity": data.get("deployment_entity"),
-            "reviewer.name_or_org": (
-                data.get("reviewer", {}).get("name_or_org")
+            "jurisdiction.country_or_territory": (
+                jurisdiction.get("country_or_territory")
             ),
+            "deployment_entity.legal_name": (
+                entity.get("legal_name")
+            ),
+            "deployment_entity.entity_type": (
+                entity.get("entity_type")
+            ),
+            "deployment_entity.place_of_establishment": (
+                entity.get("place_of_establishment")
+            ),
+            "reviewed_scope.architecture_commit": (
+                scope.get("architecture_commit")
+            ),
+            "reviewed_scope.service_scope_ref": (
+                scope.get("service_scope_ref")
+            ),
+            "reviewed_scope.data_flow_ref": (
+                scope.get("data_flow_ref")
+            ),
+            "reviewed_scope.payment_flow_ref": (
+                scope.get("payment_flow_ref")
+            ),
+            "reviewed_scope.authority_model_ref": (
+                scope.get("authority_model_ref")
+            ),
+            "reviewed_scope.c9_scope_ref": (
+                scope.get("c9_scope_ref")
+            ),
+            "reviewed_scope.jurisdiction_checklist_ref": (
+                scope.get("jurisdiction_checklist_ref")
+            ),
+            "reviewed_scope.scope_hashes": (
+                scope.get("scope_hashes")
+            ),
+            "reviewer.name_or_org": reviewer.get("name_or_org"),
             "reviewer.qualification_basis": (
-                data.get("reviewer", {}).get(
-                    "qualification_basis"
-                )
+                reviewer.get("qualification_basis")
             ),
+            "reviewer.independence_statement": (
+                reviewer.get("independence_statement")
+            ),
+            "reviewer.review_date": reviewer.get("review_date"),
             "review_ref": data.get("review_ref"),
         }
         for name, value in required.items():
@@ -284,12 +364,216 @@ def validate_external_evidence(
                 errors.append(
                     f"C9 complete evidence missing {name}"
                 )
-        if data.get("deployment_disposition") not in {
+
+        for ref_name in (
+            "c9_scope_ref",
+            "jurisdiction_checklist_ref",
+        ):
+            ref = scope.get(ref_name)
+            if ref:
+                ref_path = ROOT / ref
+                if not ref_path.exists():
+                    errors.append(
+                        f"C9 referenced file missing: {ref}"
+                    )
+
+        scope_hashes = scope.get("scope_hashes", {})
+        if not isinstance(scope_hashes, dict) or not scope_hashes:
+            errors.append(
+                "C9 scope_hashes must be a non-empty object"
+            )
+        else:
+            for ref_name in (
+                "c9_scope_ref",
+                "jurisdiction_checklist_ref",
+            ):
+                ref = scope.get(ref_name)
+                if not ref:
+                    continue
+                expected_hash = scope_hashes.get(ref)
+                if not expected_hash:
+                    errors.append(
+                        f"C9 missing bound hash for {ref}"
+                    )
+                    continue
+                ref_path = ROOT / ref
+                if ref_path.exists():
+                    actual_hash = sha256_file(ref_path)
+                    if actual_hash != expected_hash:
+                        errors.append(
+                            f"C9 bound legal-review file changed: {ref}"
+                        )
+
+        triggers = data.get("regulated_activity_triggers", [])
+        if not isinstance(triggers, list) or not triggers:
+            errors.append(
+                "C9 regulated_activity_triggers must be non-empty"
+            )
+        else:
+            seen_trigger_ids = set()
+            for trigger in triggers:
+                if not isinstance(trigger, dict):
+                    errors.append(
+                        "C9 regulated activity trigger must be an object"
+                    )
+                    continue
+                trigger_id = trigger.get("id")
+                if not trigger_id:
+                    errors.append(
+                        "C9 regulated activity trigger missing id"
+                    )
+                elif trigger_id in seen_trigger_ids:
+                    errors.append(
+                        f"C9 duplicate regulated activity trigger: {trigger_id}"
+                    )
+                else:
+                    seen_trigger_ids.add(trigger_id)
+
+                determination = trigger.get("determination")
+                if determination not in (
+                    C9_ALLOWED_TRIGGER_DETERMINATIONS
+                ):
+                    errors.append(
+                        f"C9 unresolved trigger {trigger_id}: "
+                        f"{determination!r}"
+                    )
+                if not trigger.get("rationale"):
+                    errors.append(
+                        f"C9 trigger {trigger_id} missing rationale"
+                    )
+                authority_refs = trigger.get("authority_refs")
+                if (
+                    not isinstance(authority_refs, list)
+                    or not authority_refs
+                ):
+                    errors.append(
+                        f"C9 trigger {trigger_id} missing authority_refs"
+                    )
+                if (
+                    determination == "TRIGGERED"
+                    and not trigger.get("required_controls")
+                ):
+                    errors.append(
+                        f"C9 triggered activity {trigger_id} "
+                        "requires controls"
+                    )
+
+        domains = data.get("review_domains", {})
+        if not isinstance(domains, dict):
+            errors.append("C9 review_domains must be an object")
+            domains = {}
+
+        missing_domains = sorted(
+            C9_REQUIRED_DOMAINS - set(domains)
+        )
+        extra_domains = sorted(
+            set(domains) - C9_REQUIRED_DOMAINS
+        )
+        if missing_domains:
+            errors.append(
+                "C9 missing review domains: "
+                + ", ".join(missing_domains)
+            )
+        if extra_domains:
+            errors.append(
+                "C9 unexpected review domains: "
+                + ", ".join(extra_domains)
+            )
+
+        conditional_domains = []
+        for domain_name in sorted(C9_REQUIRED_DOMAINS):
+            domain = domains.get(domain_name)
+            if not isinstance(domain, dict):
+                continue
+            status = domain.get("status")
+            if status not in C9_ALLOWED_DOMAIN_STATUSES:
+                errors.append(
+                    f"C9 unresolved review domain {domain_name}: "
+                    f"{status!r}"
+                )
+            if status == "CLEARED_WITH_CONDITIONS":
+                conditional_domains.append(domain_name)
+            if not domain.get("rationale"):
+                errors.append(
+                    f"C9 review domain {domain_name} missing rationale"
+                )
+            authority_refs = domain.get("authority_refs")
+            if (
+                not isinstance(authority_refs, list)
+                or not authority_refs
+            ):
+                errors.append(
+                    f"C9 review domain {domain_name} "
+                    "missing authority_refs"
+                )
+
+        conditions = data.get("conditions", [])
+        if not isinstance(conditions, list):
+            errors.append("C9 conditions must be a list")
+            conditions = []
+
+        seen_condition_ids = set()
+        for condition in conditions:
+            if not isinstance(condition, dict):
+                errors.append("C9 condition must be an object")
+                continue
+            condition_id = condition.get("id")
+            if not condition_id:
+                errors.append("C9 condition missing id")
+            elif condition_id in seen_condition_ids:
+                errors.append(
+                    f"C9 duplicate condition: {condition_id}"
+                )
+            else:
+                seen_condition_ids.add(condition_id)
+
+            if condition.get("status") not in (
+                C9_ALLOWED_CONDITION_STATUSES
+            ):
+                errors.append(
+                    f"C9 unresolved condition {condition_id}: "
+                    f"{condition.get('status')!r}"
+                )
+            if not condition.get("rationale"):
+                errors.append(
+                    f"C9 condition {condition_id} missing rationale"
+                )
+            if not condition.get("control_ref"):
+                errors.append(
+                    f"C9 condition {condition_id} missing control_ref"
+                )
+
+        if conditional_domains and not conditions:
+            errors.append(
+                "C9 CLEARED_WITH_CONDITIONS domains require conditions"
+            )
+
+        disposition = data.get("deployment_disposition")
+        if disposition not in {
             "APPROVED",
             "APPROVED_WITH_CONDITIONS",
         }:
             errors.append(
                 "C9 deployment disposition is not approval"
+            )
+        if (
+            disposition == "APPROVED_WITH_CONDITIONS"
+            and not conditions
+        ):
+            errors.append(
+                "C9 conditional approval requires conditions"
+            )
+        if (
+            conditional_domains
+            and disposition != "APPROVED_WITH_CONDITIONS"
+        ):
+            errors.append(
+                "C9 conditional review domains require "
+                "APPROVED_WITH_CONDITIONS disposition"
+            )
+        if not data.get("change_invalidation_acknowledged"):
+            errors.append(
+                "C9 change invalidation must be acknowledged"
             )
 
     if gate_id == "C10":
@@ -407,19 +691,19 @@ def validate_status(data: dict) -> tuple[list[str], list[str]]:
                 f"{gate_id}: COMPLETE requires evidence"
             )
 
-        if status == "COMPLETE":
-            file_refs = evidence_paths(gate)
-            if not file_refs:
+        file_refs = evidence_paths(gate)
+        for path in file_refs:
+            if not path.exists():
                 errors.append(
-                    f"{gate_id}: COMPLETE requires local "
-                    "machine-verifiable evidence"
+                    f"{gate_id}: evidence file missing: "
+                    f"{path.relative_to(ROOT)}"
                 )
-            for path in file_refs:
-                if not path.exists():
-                    errors.append(
-                        f"{gate_id}: evidence file missing: "
-                        f"{path.relative_to(ROOT)}"
-                    )
+
+        if status == "COMPLETE" and not file_refs:
+            errors.append(
+                f"{gate_id}: COMPLETE requires local "
+                "machine-verifiable evidence"
+            )
 
         if gate_id == "C5" and status == "COMPLETE":
             errors.extend(validate_live_c5(gate))

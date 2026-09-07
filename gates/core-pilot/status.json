@@ -75,13 +75,16 @@
     },
     "C9": {
       "status": "PENDING_EXTERNAL",
-      "evidence": [],
-      "reason": "Deployment jurisdiction and qualified reviewer are not yet fixed."
+      "evidence": [
+        "legal/core-pilot/C9_REVIEW_SCOPE.adoc",
+        "legal/core-pilot/JURISDICTION_CHECKLIST.adoc"
+      ],
+      "reason": "Deployment-jurisdiction review gate is review-ready; jurisdiction, deployment entity, qualified reviewer, and completed legal review remain required."
     },
     "C10": {
       "status": "BLOCKED",
       "evidence": [],
-      "reason": "C4 and C9 remain incomplete; production pilot remains blocked."
+      "reason": "C4 independent contract audit and C9 deployment-jurisdiction legal review remain incomplete; production pilot remains blocked."
     },
     "C11": {
       "status": "COMPLETE",
