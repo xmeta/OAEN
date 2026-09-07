@@ -1,0 +1,21 @@
+= OAEN Core Pilot Reference Harness
+
+This directory contains the smallest executable reference harness for Core Pilot readiness gates.
+
+== Scope
+
+* C1: settlement-finality and risk-haircut invariants
+* C3: bounded policy-authority invariants
+
+The harness deliberately has no network, wallet, chain, or cloud dependency. It validates protocol invariants before adapter-specific implementations are introduced.
+
+== Commands
+
+[source,bash]
+----
+cd implementation/core-pilot
+cargo test
+cargo run --quiet --bin c1-evidence
+----
+
+Evidence intended for gate closure must be generated reproducibly from the committed source and placed under evidence/core-pilot/.

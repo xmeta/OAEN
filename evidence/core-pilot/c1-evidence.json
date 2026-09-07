@@ -1,0 +1,6 @@
+{"schema":"oaen-c1-evidence/1","vectors":[
+{"gross_amount":1000,"settlement":"pending","risk_haircut_bps":0,"protected_liabilities":0,"eligible_capital":0},
+{"gross_amount":1000,"settlement":"finalized","risk_haircut_bps":1500,"protected_liabilities":100,"eligible_capital":750},
+{"gross_amount":1000,"settlement":"reverted","risk_haircut_bps":0,"protected_liabilities":0,"eligible_capital":0},
+{"gross_amount":1000,"settlement":"finalized","risk_haircut_bps":10000,"protected_liabilities":0,"eligible_capital":0}
+]}
