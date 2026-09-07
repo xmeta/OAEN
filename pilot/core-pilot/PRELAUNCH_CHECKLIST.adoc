@@ -1,0 +1,62 @@
+= OAEN C10 Prelaunch Checklist
+:sectnums:
+
+== Gate state
+
+* [ ] C1-C9 and C11-C15 are COMPLETE.
+* [ ] C4 independent audit evidence is current.
+* [ ] C9 deployment-jurisdiction legal review is current.
+* [ ] `tools/c10_preflight.py --require-ready` succeeds.
+* [ ] Preflight evidence is preserved.
+
+== Deployment binding
+
+* [ ] Jurisdiction matches C9.
+* [ ] Deployment entity matches C9.
+* [ ] Architecture commit is pinned.
+* [ ] Contract deployment/environment is pinned.
+* [ ] Payment/settlement rail matches reviewed scope.
+* [ ] Data flow matches reviewed scope.
+* [ ] Agent authority model matches reviewed scope.
+
+== Caps
+
+* [ ] Value unit/asset is explicit.
+* [ ] Total pilot value cap is explicit.
+* [ ] Per-action cap is explicit.
+* [ ] Per-day cap is explicit.
+* [ ] Maximum customer/counterparty count is explicit.
+* [ ] Maximum paid-task count is explicit.
+* [ ] Caps are enforced by policy/runtime, not only documented.
+
+== Recovery controls
+
+* [ ] Production SAFE_HALT path is identified.
+* [ ] SAFE_HALT drill completed before first paid task.
+* [ ] Rollback/checkpoint recovery drill completed.
+* [ ] Evidence references for both drills are retained.
+
+== Traceability
+
+* [ ] Every paid task has a work/receipt ID.
+* [ ] Every payment has a settlement/finality reference.
+* [ ] Refund/reversal state is captured.
+* [ ] Protected liabilities are captured when applicable.
+* [ ] Incident log exists even if empty.
+
+== Stop conditions
+
+* [ ] Cap bypass -> immediate SAFE_HALT.
+* [ ] Unauthorized action -> immediate SAFE_HALT.
+* [ ] Settlement reconciliation failure -> immediate SAFE_HALT.
+* [ ] Reserve/liability invariant failure -> immediate SAFE_HALT.
+* [ ] Legal-review condition violation -> immediate SAFE_HALT.
+
+== Completion
+
+* [ ] At least one paid task completed.
+* [ ] At least one settlement finalized.
+* [ ] Cap-bypass events = 0.
+* [ ] Unauthorized actions = 0.
+* [ ] Incident outcomes are closed/contained.
+* [ ] Final C10 evidence validates.

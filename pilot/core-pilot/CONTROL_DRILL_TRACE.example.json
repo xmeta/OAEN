@@ -1,0 +1,19 @@
+{
+  "schema": "oaen-c10-control-drill-trace/1",
+  "pilot_id": null,
+  "safe_halt": {
+    "started_at": null,
+    "completed_at": null,
+    "production_path_used": null,
+    "new_protected_actions_blocked": null,
+    "evidence_refs": []
+  },
+  "rollback": {
+    "started_at": null,
+    "completed_at": null,
+    "checkpoint_or_recovery_ref": null,
+    "state_continuity_verified": null,
+    "receipt_continuity_verified": null,
+    "evidence_refs": []
+  }
+}
