@@ -35,3 +35,11 @@ jobs:
         run: |
           python3 simulations/core-pilot/economics.py > /tmp/economics-evidence.json
           diff -u evidence/core-pilot/economics-evidence.json /tmp/economics-evidence.json
+
+      - name: Test provenance integrity simulation
+        run: python3 -m unittest tests/test_provenance.py
+
+      - name: Regenerate provenance evidence
+        run: |
+          python3 simulations/core-pilot/provenance.py > /tmp/provenance-evidence.json
+          diff -u evidence/core-pilot/provenance-evidence.json /tmp/provenance-evidence.json

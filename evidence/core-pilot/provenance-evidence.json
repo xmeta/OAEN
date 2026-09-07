@@ -1,0 +1,99 @@
+{
+  "calibration": {
+    "external_positive_count": 2,
+    "false_negative_count": 1,
+    "false_negative_rate": 0.5,
+    "false_positive_count": 1,
+    "false_positive_rate": 0.5,
+    "labeled_count": 4,
+    "non_external_count": 2
+  },
+  "challenge_drill": {
+    "after": {
+      "bounds": [
+        0.0,
+        250.0
+      ],
+      "challenge_state": "resolved",
+      "confidence": 0.97,
+      "predicted_class": "related_party"
+    },
+    "before": {
+      "bounds": [
+        150.0,
+        500.0
+      ],
+      "confidence": 0.55,
+      "predicted_class": "unclassified"
+    }
+  },
+  "policy": {
+    "decision_basis": "esc_lower_bound",
+    "multiplier_ranges": {
+      "external": [
+        1.0,
+        1.0
+      ],
+      "related_party": [
+        0.0,
+        0.35
+      ],
+      "subsidy": [
+        0.0,
+        0.0
+      ],
+      "unclassified": [
+        0.25,
+        0.6
+      ]
+    }
+  },
+  "scenarios": {
+    "circular-uncertain": {
+      "decision_esc": 150.0,
+      "esc_lower_bound": 150.0,
+      "esc_upper_bound": 500.0,
+      "flows": [
+        {
+          "amount": 1000,
+          "challenge_state": "open",
+          "classifier_lineage": "sha256:oaen-demo-provenance-classifier",
+          "confidence": 0.55,
+          "flow_id": "circ-1",
+          "predicted_class": "unclassified"
+        }
+      ]
+    },
+    "external": {
+      "decision_esc": 900.0,
+      "esc_lower_bound": 900.0,
+      "esc_upper_bound": 900.0,
+      "flows": [
+        {
+          "amount": 1000,
+          "challenge_state": "none",
+          "classifier_lineage": "sha256:oaen-demo-provenance-classifier",
+          "confidence": 0.98,
+          "flow_id": "ext-1",
+          "predicted_class": "external"
+        }
+      ]
+    },
+    "related-party": {
+      "decision_esc": 0.0,
+      "esc_lower_bound": 0.0,
+      "esc_upper_bound": 250.0,
+      "flows": [
+        {
+          "amount": 1000,
+          "challenge_state": "none",
+          "classifier_lineage": "sha256:oaen-demo-provenance-classifier",
+          "confidence": 0.9,
+          "flow_id": "rel-1",
+          "predicted_class": "related_party"
+        }
+      ]
+    }
+  },
+  "schema": "oaen-provenance-evidence/1"
+}
