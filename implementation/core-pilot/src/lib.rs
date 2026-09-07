@@ -75,3 +75,72 @@ pub fn authorize_transition(
     }
     Ok(())
 }
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum GovernanceState {
+    Proposed,
+    Review,
+    Simulated,
+    Timelocked,
+    ThresholdApproved,
+    Active,
+}
+
+pub fn advance_governance(
+    current: GovernanceState,
+    next: GovernanceState,
+    now_epoch: u64,
+    timelock_not_before_epoch: u64,
+) -> Result<(), &'static str> {
+    let valid = matches!(
+        (current, next),
+        (GovernanceState::Proposed, GovernanceState::Review)
+            | (GovernanceState::Review, GovernanceState::Simulated)
+            | (GovernanceState::Simulated, GovernanceState::Timelocked)
+            | (
+                GovernanceState::Timelocked,
+                GovernanceState::ThresholdApproved
+            )
+            | (GovernanceState::ThresholdApproved, GovernanceState::Active)
+    );
+
+    if !valid {
+        return Err("invalid governance state transition");
+    }
+
+    if current == GovernanceState::Timelocked && now_epoch < timelock_not_before_epoch {
+        return Err("governance timelock has not elapsed");
+    }
+
+    Ok(())
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum EmergencyLifecycle {
+    Active,
+    ExpiredAwaitingPostmortem,
+    RatifiedAwaitingPostmortem,
+    Closed,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct EmergencyRestriction {
+    pub expires_at_epoch: u64,
+    pub ratified: bool,
+    pub postmortem_recorded: bool,
+}
+
+impl EmergencyRestriction {
+    pub fn lifecycle(self, now_epoch: u64) -> EmergencyLifecycle {
+        if self.postmortem_recorded && (self.ratified || now_epoch >= self.expires_at_epoch) {
+            return EmergencyLifecycle::Closed;
+        }
+        if self.ratified {
+            return EmergencyLifecycle::RatifiedAwaitingPostmortem;
+        }
+        if now_epoch >= self.expires_at_epoch {
+            return EmergencyLifecycle::ExpiredAwaitingPostmortem;
+        }
+        EmergencyLifecycle::Active
+    }
+}
