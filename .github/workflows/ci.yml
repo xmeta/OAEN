@@ -107,6 +107,18 @@ jobs:
       - name: Validate external-review target manifests
         run: python3 tools/generate_external_review_targets.py --validate-only
 
+      - name: Test external-review package builder
+        run: python3 -m unittest tests/test_external_review_packages.py
+
+      - name: Build external-review packages
+        run: |
+          python3 tools/build_external_review_packages.py \
+            --output-dir /tmp/oaen-external-review
+          python3 tools/build_external_review_packages.py \
+            --validate-zip /tmp/oaen-external-review/OAEN-C4-AUDIT.zip
+          python3 tools/build_external_review_packages.py \
+            --validate-zip /tmp/oaen-external-review/OAEN-C9-LEGAL-REVIEW.zip
+
       - name: Validate Core Pilot gate state
         run: python3 tools/validate_core_gates.py
 

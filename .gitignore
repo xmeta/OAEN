@@ -6,3 +6,5 @@ __pycache__/
 contracts/evm/out/
 contracts/evm/cache/
 contracts/evm/broadcast/
+
+dist/
