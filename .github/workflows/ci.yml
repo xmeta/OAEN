@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Validate AsciiDoc source structure
         run: python3 tools/validate.py
@@ -98,6 +100,12 @@ jobs:
 
       - name: Test Core Pilot gate validator
         run: python3 -m unittest tests/test_gate_validator.py
+
+      - name: Test external-review target manifests
+        run: python3 -m unittest tests/test_external_review_targets.py
+
+      - name: Validate external-review target manifests
+        run: python3 tools/generate_external_review_targets.py --validate-only
 
       - name: Validate Core Pilot gate state
         run: python3 tools/validate_core_gates.py

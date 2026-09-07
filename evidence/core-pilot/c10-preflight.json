@@ -59,7 +59,8 @@
         "contracts/evm/SEVERITY_RUBRIC.adoc": "28e500e832cfcd2a70445093605b82171b8cf97ff1f8543a677ef4ec0399a241",
         "contracts/evm/THREAT_MODEL.adoc": "d88428e0ddba84ccc157ba34804d8edd5a8e8710ee9755bff25d81cd7a5b5554",
         "contracts/evm/TOOLCHAIN.lock": "cdc77a78fff26370437399923ab3b808b7df24d326c4e56783cf293c141050a5",
-        "evidence/core-pilot/c4-contract-precheck.json": "067c4d52b189e2914e35359e680cf7b3c07f62b1bf2050b29869d11c24c0c4b7"
+        "evidence/core-pilot/c4-contract-precheck.json": "067c4d52b189e2914e35359e680cf7b3c07f62b1bf2050b29869d11c24c0c4b7",
+        "gates/core-pilot/C4-audit-target.json": "bb1d3adbc57a623f6cd273530d5b364d30aca7c9fb4b098d996989442a7a2cc4"
       },
       "status": "PENDING_EXTERNAL"
     },
@@ -90,6 +91,7 @@
     },
     "C9": {
       "evidence_hashes": {
+        "gates/core-pilot/C9-legal-review-target.json": "5ec6acaf0c087c54d5fa78c198dcb92698a43c048c9690bdd0cd56dfb9528762",
         "legal/core-pilot/C9_REVIEW_SCOPE.adoc": "470813d720c5d11215bcc28ca4bfe03f6dba6eb99523e2a47215f6cc5189219f",
         "legal/core-pilot/JURISDICTION_CHECKLIST.adoc": "166777012a47f0479761de71611c9320b5eb33f71ed5306dcd80a75447366f8c",
         "legal/core-pilot/LEGAL_REVIEW_HANDOFF.adoc": "5ce2501317b507a49c428a71c15e858cd3b156fdb38ab96c0698b7d56babfa30"
@@ -120,7 +122,7 @@
   "status": "BLOCKED",
   "status_file": {
     "ref": "gates/core-pilot/status.json",
-    "sha256": "9681b1b6f0fee3fbea224b41c98fe2ba6a24360eb51a1d119477076ba77684b7"
+    "sha256": "1fd6842f00dfdb7ecc21483c2e0a96a979a5711c1753dc429a7f4e5e236c07f1"
   },
   "validator_errors": []
 }
