@@ -51,3 +51,11 @@ jobs:
         run: |
           python3 simulations/core-pilot/resilience.py > /tmp/resilience-evidence.json
           diff -u evidence/core-pilot/resilience-evidence.json /tmp/resilience-evidence.json
+
+      - name: Test continuity and receipt privacy
+        run: python3 -m unittest tests/test_continuity_privacy.py
+
+      - name: Regenerate continuity/privacy evidence
+        run: |
+          python3 simulations/core-pilot/continuity_privacy.py > /tmp/continuity-privacy-evidence.json
+          diff -u evidence/core-pilot/continuity-privacy-evidence.json /tmp/continuity-privacy-evidence.json
