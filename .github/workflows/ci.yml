@@ -43,3 +43,11 @@ jobs:
         run: |
           python3 simulations/core-pilot/provenance.py > /tmp/provenance-evidence.json
           diff -u evidence/core-pilot/provenance-evidence.json /tmp/provenance-evidence.json
+
+      - name: Test resilience simulation
+        run: python3 -m unittest tests/test_resilience.py
+
+      - name: Regenerate resilience evidence
+        run: |
+          python3 simulations/core-pilot/resilience.py > /tmp/resilience-evidence.json
+          diff -u evidence/core-pilot/resilience-evidence.json /tmp/resilience-evidence.json
