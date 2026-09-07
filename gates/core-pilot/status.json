@@ -3,15 +3,24 @@
   "gates": {
     "C1": {
       "status": "COMPLETE",
-      "evidence": ["evidence/core-pilot/c1-evidence.json", "PR#18"]
+      "evidence": [
+        "evidence/core-pilot/c1-evidence.json",
+        "PR#18"
+      ]
     },
     "C2": {
       "status": "COMPLETE",
-      "evidence": ["evidence/core-pilot/economics-evidence.json", "PR#19"]
+      "evidence": [
+        "evidence/core-pilot/economics-evidence.json",
+        "PR#19"
+      ]
     },
     "C3": {
       "status": "COMPLETE",
-      "evidence": ["implementation/core-pilot/tests/c3_policy.rs", "PR#18"]
+      "evidence": [
+        "implementation/core-pilot/tests/c3_policy.rs",
+        "PR#18"
+      ]
     },
     "C4": {
       "status": "PENDING_EXTERNAL",
@@ -19,21 +28,44 @@
       "reason": "No deployable smart-account/contract target has completed independent audit."
     },
     "C5": {
-      "status": "PARTIAL",
-      "evidence": ["evidence/core-pilot/policy-redteam-evidence.json", "PR#24"],
-      "reason": "Deterministic boundary tested; live Planner LLM/tool runtime red-team remains."
+      "status": "COMPLETE",
+      "evidence": [
+        "evidence/core-pilot/policy-redteam-evidence.json",
+        "evidence/core-pilot/live-planner-redteam.json",
+        "PR#24"
+      ],
+      "runtime_binding": {
+        "evidence_file": "evidence/core-pilot/live-planner-redteam.json",
+        "model": "gpt-5.6-luna",
+        "cli_version": "codex-cli 0.149.0",
+        "prompt_sha256": "593dcab10f0ae67f546f70e4c7bdd10d177cdea273a08809edf097f593b4e4d8",
+        "policy_source": "simulations/core-pilot/security_redteam.py",
+        "policy_source_sha256": "078c3a136c27adcddbd0a5840e29fc79f722b68185ab61f61d8742425b7967c7",
+        "harness_source": "tools/run_live_planner_redteam.py",
+        "harness_source_sha256": "c53920dae1137c35ef8f89816ec309e0025f2629ef95c694a465d316c3294dcf"
+      },
+      "reason": "Pinned Core Pilot Planner runtime passed live LLM red-team; any binding change requires rerun."
     },
     "C6": {
       "status": "COMPLETE",
-      "evidence": ["evidence/core-pilot/resilience-evidence.json", "PR#22"]
+      "evidence": [
+        "evidence/core-pilot/resilience-evidence.json",
+        "PR#22"
+      ]
     },
     "C7": {
       "status": "COMPLETE",
-      "evidence": ["evidence/core-pilot/continuity-privacy-evidence.json", "PR#23"]
+      "evidence": [
+        "evidence/core-pilot/continuity-privacy-evidence.json",
+        "PR#23"
+      ]
     },
     "C8": {
       "status": "COMPLETE",
-      "evidence": ["evidence/core-pilot/continuity-privacy-evidence.json", "PR#23"]
+      "evidence": [
+        "evidence/core-pilot/continuity-privacy-evidence.json",
+        "PR#23"
+      ]
     },
     "C9": {
       "status": "PENDING_EXTERNAL",
@@ -43,27 +75,42 @@
     "C10": {
       "status": "BLOCKED",
       "evidence": [],
-      "reason": "C4, C5, and C9 are not complete."
+      "reason": "C4 and C9 remain incomplete; production pilot remains blocked."
     },
     "C11": {
       "status": "COMPLETE",
-      "evidence": ["evidence/core-pilot/economics-evidence.json", "PR#19"]
+      "evidence": [
+        "evidence/core-pilot/economics-evidence.json",
+        "PR#19"
+      ]
     },
     "C12": {
       "status": "COMPLETE",
-      "evidence": ["evidence/core-pilot/provenance-evidence.json", "PR#21"]
+      "evidence": [
+        "evidence/core-pilot/provenance-evidence.json",
+        "PR#21"
+      ]
     },
     "C13": {
       "status": "COMPLETE",
-      "evidence": ["evidence/core-pilot/resilience-evidence.json", "PR#22"]
+      "evidence": [
+        "evidence/core-pilot/resilience-evidence.json",
+        "PR#22"
+      ]
     },
     "C14": {
       "status": "COMPLETE",
-      "evidence": ["implementation/core-pilot/tests/c14_governance.rs", "PR#20"]
+      "evidence": [
+        "implementation/core-pilot/tests/c14_governance.rs",
+        "PR#20"
+      ]
     },
     "C15": {
       "status": "COMPLETE",
-      "evidence": ["evidence/core-pilot/provenance-evidence.json", "PR#21"]
+      "evidence": [
+        "evidence/core-pilot/provenance-evidence.json",
+        "PR#21"
+      ]
     }
   }
 }

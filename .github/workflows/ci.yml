@@ -68,5 +68,12 @@ jobs:
           python3 simulations/core-pilot/security_redteam.py > /tmp/policy-redteam-evidence.json
           diff -u evidence/core-pilot/policy-redteam-evidence.json /tmp/policy-redteam-evidence.json
 
+      - name: Test live Planner harness without model call
+        run: python3 -m unittest tests/test_live_planner_harness.py
+
+      - name: Validate committed live Planner evidence
+        run: |
+          python3 tools/run_live_planner_redteam.py             --validate-only evidence/core-pilot/live-planner-redteam.json
+
       - name: Validate Core Pilot gate state
         run: python3 tools/validate_core_gates.py

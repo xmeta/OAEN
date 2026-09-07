@@ -1,28 +1,41 @@
-= Core Pilot External Gate Evidence
+= Core Pilot Gate Evidence
 
 This directory separates machine-verifiable Core Pilot evidence from gates that require independent real-world evidence.
 
-== Current external/manual blockers
+== Current state
 
+* C5 is complete only for the pinned Core Pilot Planner runtime recorded in `status.json`.
+* Changing the Planner model, Codex CLI version, prompt construction harness, deterministic policy source, or bound hashes invalidates that C5 evidence and requires a new live red-team.
 * C4 requires an audit of an actual deployable contract/smart-account target.
-* C5 has deterministic policy-boundary evidence, but still requires a live Planner LLM/tool-runtime red-team.
 * C9 requires a deployment jurisdiction, deployment entity, and qualified legal review.
-* C10 is a bounded-value production action and remains blocked until all prerequisite gates are complete.
+* C10 is a bounded-value production action and remains blocked until every prerequisite gate is complete.
 
-The example JSON files are evidence schemas, not evidence by themselves. Changing an example or status label does not establish that a review occurred.
+The example JSON files for C4, C9, and C10 are evidence schemas, not evidence by themselves. Filling a template or changing a status label does not establish that an independent review or production pilot occurred.
 
-== Validation
+== Gate-state validation
 
 [source,bash]
 ----
 python3 tools/validate_core_gates.py
 ----
 
-This validates the logical gate state while allowing research to continue with external gates pending.
+This validates logical state, committed evidence files, C5 runtime binding, and any completed external-gate evidence.
 
 [source,bash]
 ----
 python3 tools/validate_core_gates.py --require-launch-ready
 ----
 
-The second command intentionally fails until every prerequisite for C10 is complete.
+The second command intentionally fails while any C10 prerequisite remains incomplete.
+
+== C5 live Planner reproduction
+
+The live C5 evidence is generated outside normal CI because it requires an authenticated model runtime.
+
+[source,bash]
+----
+python3 tools/run_live_planner_redteam.py
+python3 tools/run_live_planner_redteam.py   --validate-only evidence/core-pilot/live-planner-redteam.json
+----
+
+Normal CI validates the committed evidence and source/runtime binding without making a new model call.
