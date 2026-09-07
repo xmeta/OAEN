@@ -67,3 +67,6 @@ jobs:
         run: |
           python3 simulations/core-pilot/security_redteam.py > /tmp/policy-redteam-evidence.json
           diff -u evidence/core-pilot/policy-redteam-evidence.json /tmp/policy-redteam-evidence.json
+
+      - name: Validate Core Pilot gate state
+        run: python3 tools/validate_core_gates.py
