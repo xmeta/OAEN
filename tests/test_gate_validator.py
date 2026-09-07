@@ -178,15 +178,24 @@ class GateValidatorTests(unittest.TestCase):
         )
 
     def valid_c9_evidence(self):
+        service_ref = "OAEN.adoc"
+        data_ref = "chapters/02_assurance_routing_receipts.adoc"
+        payment_ref = "chapters/03_survival_and_continuity.adoc"
+        authority_ref = "chapters/04_compute_state_security.adoc"
         scope_ref = "legal/core-pilot/C9_REVIEW_SCOPE.adoc"
         checklist_ref = (
             "legal/core-pilot/JURISDICTION_CHECKLIST.adoc"
         )
         scope_hashes = {
-            scope_ref: validator.sha256_file(ROOT / scope_ref),
-            checklist_ref: validator.sha256_file(
-                ROOT / checklist_ref
-            ),
+            ref: validator.sha256_file(ROOT / ref)
+            for ref in (
+                service_ref,
+                data_ref,
+                payment_ref,
+                authority_ref,
+                scope_ref,
+                checklist_ref,
+            )
         }
         domains = {
             name: {
@@ -214,16 +223,10 @@ class GateValidatorTests(unittest.TestCase):
             },
             "reviewed_scope": {
                 "architecture_commit": "b" * 40,
-                "service_scope_ref": "OAEN.adoc",
-                "data_flow_ref": (
-                    "chapters/02_assurance_routing_receipts.adoc"
-                ),
-                "payment_flow_ref": (
-                    "chapters/03_survival_and_continuity.adoc"
-                ),
-                "authority_model_ref": (
-                    "chapters/04_compute_state_security.adoc"
-                ),
+                "service_scope_ref": service_ref,
+                "data_flow_ref": data_ref,
+                "payment_flow_ref": payment_ref,
+                "authority_model_ref": authority_ref,
                 "c9_scope_ref": scope_ref,
                 "jurisdiction_checklist_ref": checklist_ref,
                 "scope_hashes": scope_hashes,
@@ -241,6 +244,7 @@ class GateValidatorTests(unittest.TestCase):
             "review_ref": (
                 "https://example.invalid/legal-review.pdf"
             ),
+            "review_sha256": "2" * 64,
             "regulated_activity_triggers": [
                 {
                     "id": "payment_services",
@@ -324,7 +328,7 @@ class GateValidatorTests(unittest.TestCase):
 
     def test_c9_scope_hash_tamper_is_rejected(self):
         evidence = self.valid_c9_evidence()
-        ref = evidence["reviewed_scope"]["c9_scope_ref"]
+        ref = evidence["reviewed_scope"]["service_scope_ref"]
         evidence["reviewed_scope"]["scope_hashes"][ref] = (
             "0" * 64
         )
@@ -333,6 +337,30 @@ class GateValidatorTests(unittest.TestCase):
         self.assertIn(
             f"C9 bound legal-review file changed: {ref}",
             errors,
+        )
+
+    def test_c9_non_hex_architecture_commit_is_rejected(self):
+        evidence = self.valid_c9_evidence()
+        evidence["reviewed_scope"]["architecture_commit"] = (
+            "not-a-commit"
+        )
+
+        errors = self.validate_temp_c9(evidence)
+        self.assertIn(
+            "C9 architecture_commit must be a 40-hex Git commit",
+            errors,
+        )
+
+    def test_c9_review_sha256_is_required(self):
+        evidence = self.valid_c9_evidence()
+        evidence["review_sha256"] = None
+
+        errors = self.validate_temp_c9(evidence)
+        self.assertTrue(
+            any(
+                "review_sha256" in error
+                for error in errors
+            )
         )
 
     def test_c9_conditional_approval_requires_conditions(self):
