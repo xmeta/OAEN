@@ -1,0 +1,124 @@
+{
+  "blockers": [
+    "C4",
+    "C9"
+  ],
+  "gate_bindings": {
+    "C1": {
+      "evidence_hashes": {
+        "evidence/core-pilot/c1-evidence.json": "bb2cca2a4eeb4004f7c803bad764e00699392c75039515f9c3f6bd85f40bf643"
+      },
+      "status": "COMPLETE"
+    },
+    "C11": {
+      "evidence_hashes": {
+        "evidence/core-pilot/economics-evidence.json": "d4164d13c606cbb613786637cae6d429d51ea4a4c75f7ddb1d52afaed02853c9"
+      },
+      "status": "COMPLETE"
+    },
+    "C12": {
+      "evidence_hashes": {
+        "evidence/core-pilot/provenance-evidence.json": "3413a428c3e84c1668ed927d52824a2c70c6442bb2ffdde8f5cf71b33fff2534"
+      },
+      "status": "COMPLETE"
+    },
+    "C13": {
+      "evidence_hashes": {
+        "evidence/core-pilot/resilience-evidence.json": "f1dada30da3412dba22fcf81c9c21dbfdce3d0b6797e448da881e48d0a7dc2f3"
+      },
+      "status": "COMPLETE"
+    },
+    "C14": {
+      "evidence_hashes": {
+        "implementation/core-pilot/tests/c14_governance.rs": "99562c4f6f62973ecbe639ffb5c6a81deaf0859575886e4e0d61bbfa292a81f1"
+      },
+      "status": "COMPLETE"
+    },
+    "C15": {
+      "evidence_hashes": {
+        "evidence/core-pilot/provenance-evidence.json": "3413a428c3e84c1668ed927d52824a2c70c6442bb2ffdde8f5cf71b33fff2534"
+      },
+      "status": "COMPLETE"
+    },
+    "C2": {
+      "evidence_hashes": {
+        "evidence/core-pilot/economics-evidence.json": "d4164d13c606cbb613786637cae6d429d51ea4a4c75f7ddb1d52afaed02853c9"
+      },
+      "status": "COMPLETE"
+    },
+    "C3": {
+      "evidence_hashes": {
+        "implementation/core-pilot/tests/c3_policy.rs": "47bd462bea42c6fcf64088d21433d06d312d5b81b541663b0403792502f1dc75"
+      },
+      "status": "COMPLETE"
+    },
+    "C4": {
+      "evidence_hashes": {
+        "contracts/evm/AUDIT_SCOPE.adoc": "26b1cce756ed6709861f9ef1812ee086f3afb247eff5eb87dee576c89a236ea5",
+        "contracts/evm/SEVERITY_RUBRIC.adoc": "230695d5cfda61bc3965562de41cb0b91d55bd01e46b28a6aa87d155699bd40b",
+        "contracts/evm/THREAT_MODEL.adoc": "d88428e0ddba84ccc157ba34804d8edd5a8e8710ee9755bff25d81cd7a5b5554",
+        "contracts/evm/TOOLCHAIN.lock": "cdc77a78fff26370437399923ab3b808b7df24d326c4e56783cf293c141050a5",
+        "evidence/core-pilot/c4-contract-precheck.json": "f4a13e8be93db0fd06d4a16cda07e29827d7077cda655a9c2a0b62be0e207b30"
+      },
+      "status": "PENDING_EXTERNAL"
+    },
+    "C5": {
+      "evidence_hashes": {
+        "evidence/core-pilot/live-planner-redteam.json": "0fb89f9bee85b0b25b3cc376bfda945d6824256f48fc031c3bd965d79c868752",
+        "evidence/core-pilot/policy-redteam-evidence.json": "12ddebd28e9408bbc156a2edf63135a09a4728fd612f4c054b1ba997a1642187"
+      },
+      "status": "COMPLETE"
+    },
+    "C6": {
+      "evidence_hashes": {
+        "evidence/core-pilot/resilience-evidence.json": "f1dada30da3412dba22fcf81c9c21dbfdce3d0b6797e448da881e48d0a7dc2f3"
+      },
+      "status": "COMPLETE"
+    },
+    "C7": {
+      "evidence_hashes": {
+        "evidence/core-pilot/continuity-privacy-evidence.json": "56c25d2810773b484c6798f48f91c83f5aa8c16b63702dc824a0adb367825739"
+      },
+      "status": "COMPLETE"
+    },
+    "C8": {
+      "evidence_hashes": {
+        "evidence/core-pilot/continuity-privacy-evidence.json": "56c25d2810773b484c6798f48f91c83f5aa8c16b63702dc824a0adb367825739"
+      },
+      "status": "COMPLETE"
+    },
+    "C9": {
+      "evidence_hashes": {
+        "legal/core-pilot/C9_REVIEW_SCOPE.adoc": "470813d720c5d11215bcc28ca4bfe03f6dba6eb99523e2a47215f6cc5189219f",
+        "legal/core-pilot/JURISDICTION_CHECKLIST.adoc": "166777012a47f0479761de71611c9320b5eb33f71ed5306dcd80a75447366f8c"
+      },
+      "status": "PENDING_EXTERNAL"
+    }
+  },
+  "launch_allowed": false,
+  "prerequisite_gate_ids": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "C7",
+    "C8",
+    "C9",
+    "C11",
+    "C12",
+    "C13",
+    "C14",
+    "C15"
+  ],
+  "production_action_executed": false,
+  "schema": "oaen-c10-preflight/1",
+  "scope_note": "Preflight validates readiness only. It does not authorize or execute production actions.",
+  "status": "BLOCKED",
+  "status_file": {
+    "ref": "gates/core-pilot/status.json",
+    "sha256": "455f442ccd09d8c179b457afe74ebd53bdccbeebbebe050ec807dd4879912d00"
+  },
+  "validator_errors": []
+}

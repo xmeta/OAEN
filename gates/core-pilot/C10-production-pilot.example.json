@@ -2,17 +2,47 @@
   "schema": "oaen-c10-production-pilot/1",
   "status": "BLOCKED",
   "pilot_id": null,
-  "precondition_gate_snapshot": null,
+  "environment": {
+    "jurisdiction_country_or_territory": null,
+    "jurisdiction_subdivision": null,
+    "deployment_entity": null,
+    "architecture_commit": null,
+    "runtime_environment": null,
+    "contract_deployment_ref": null
+  },
+  "precondition_gate_snapshot_ref": "evidence/core-pilot/c10-preflight.json",
+  "pilot_window": {
+    "started_at": null,
+    "ended_at": null
+  },
   "caps": {
+    "value_unit": null,
     "total_value": null,
     "per_action": null,
     "per_day": null,
-    "max_customers": null
+    "max_customers": null,
+    "max_paid_tasks": null
   },
-  "safe_halt_tested": false,
-  "rollback_tested": false,
+  "controls": {
+    "safe_halt": {
+      "tested": false,
+      "trace_ref": null
+    },
+    "rollback": {
+      "tested": false,
+      "trace_ref": null
+    }
+  },
+  "results": {
+    "paid_tasks_started": null,
+    "paid_tasks_completed": null,
+    "settlements_finalized": null,
+    "refunds_or_reversals": null,
+    "cap_bypass_events": null,
+    "unauthorized_actions": null,
+    "incidents_total": null
+  },
   "paid_task_settlement_trace_ref": null,
   "incident_log_ref": null,
-  "cap_bypass_events": null,
   "disposition": "NOT_STARTED"
 }

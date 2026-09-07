@@ -1,0 +1,19 @@
+{
+  "schema": "oaen-c10-incident-log/1",
+  "pilot_id": null,
+  "incidents": [
+    {
+      "incident_id": null,
+      "detected_at": null,
+      "severity": null,
+      "affected_task_refs": [],
+      "affected_value": null,
+      "safe_halt_activated": null,
+      "containment": null,
+      "root_cause": null,
+      "remediation_refs": [],
+      "regression_evidence_refs": [],
+      "status": "OPEN"
+    }
+  ]
+}

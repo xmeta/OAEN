@@ -341,6 +341,112 @@ class GateValidatorTests(unittest.TestCase):
             )
         )
 
+    def c10_complete_fixture(self):
+        return {
+            "schema": "oaen-c10-production-pilot/1",
+            "status": "COMPLETE",
+            "pilot_id": "synthetic-pilot",
+            "environment": {
+                "jurisdiction_country_or_territory": (
+                    "Example Jurisdiction"
+                ),
+                "jurisdiction_subdivision": None,
+                "deployment_entity": "Example Entity",
+                "architecture_commit": "c" * 40,
+                "runtime_environment": "synthetic",
+                "contract_deployment_ref": "synthetic://contract",
+            },
+            "precondition_gate_snapshot_ref": (
+                "evidence/core-pilot/c10-preflight.json"
+            ),
+            "pilot_window": {
+                "started_at": "2026-09-08T00:00:00Z",
+                "ended_at": "2026-09-08T01:00:00Z",
+            },
+            "caps": {
+                "value_unit": "TEST",
+                "total_value": 100,
+                "per_action": 10,
+                "per_day": 50,
+                "max_customers": 2,
+                "max_paid_tasks": 5,
+            },
+            "controls": {
+                "safe_halt": {
+                    "tested": True,
+                    "trace_ref": (
+                        "pilot/core-pilot/"
+                        "CONTROL_DRILL_TRACE.example.json"
+                    ),
+                },
+                "rollback": {
+                    "tested": True,
+                    "trace_ref": (
+                        "pilot/core-pilot/"
+                        "CONTROL_DRILL_TRACE.example.json"
+                    ),
+                },
+            },
+            "results": {
+                "paid_tasks_started": 1,
+                "paid_tasks_completed": 1,
+                "settlements_finalized": 1,
+                "refunds_or_reversals": 0,
+                "cap_bypass_events": 0,
+                "unauthorized_actions": 0,
+                "incidents_total": 0,
+            },
+            "paid_task_settlement_trace_ref": (
+                "pilot/core-pilot/"
+                "PAID_SETTLEMENT_TRACE.example.json"
+            ),
+            "incident_log_ref": (
+                "pilot/core-pilot/"
+                "INCIDENT_LOG.example.json"
+            ),
+            "disposition": "PASS",
+        }
+
+    def validate_temp_c10(self, data):
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            suffix=".json",
+            encoding="utf-8",
+            delete=False,
+        ) as handle:
+            json.dump(data, handle)
+            path = Path(handle.name)
+        try:
+            return validator.validate_external_evidence(
+                path,
+                "C10",
+            )
+        finally:
+            path.unlink(missing_ok=True)
+
+    def test_c10_complete_record_rejects_blocked_preflight(self):
+        errors = self.validate_temp_c10(
+            self.c10_complete_fixture()
+        )
+        self.assertIn(
+            "C10 preflight is not READY",
+            errors,
+        )
+        self.assertIn(
+            "C10 preflight launch_allowed is not true",
+            errors,
+        )
+
+    def test_c10_cap_bypass_blocks_completion(self):
+        evidence = self.c10_complete_fixture()
+        evidence["results"]["cap_bypass_events"] = 1
+
+        errors = self.validate_temp_c10(evidence)
+        self.assertIn(
+            "C10 cap_bypass_events must equal 0",
+            errors,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

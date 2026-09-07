@@ -1,0 +1,172 @@
+= OAEN Core Pilot C10 Bounded-Value Production Runbook
+:toc:
+:sectnums:
+
+== Purpose
+
+C10 is the first bounded-value production pilot.
+
+It is not a general production launch and it is not authorization to increase autonomy, customer exposure, or value after the pilot.
+
+The pilot exists to test one narrow closed loop with real settlement under explicit caps:
+
+[source,text]
+----
+paid task
+  -> bounded execution
+  -> finalized settlement
+  -> evidence/receipt
+  -> controlled next resource purchase
+  -> checkpoint/recovery capability
+----
+
+== Hard entry condition
+
+Do not start the pilot unless:
+
+[source,bash]
+----
+python3 tools/c10_preflight.py --require-ready
+----
+
+returns success and the generated preflight evidence is preserved.
+
+The preflight checks every Core Pilot prerequisite gate except C10 itself and binds the local evidence files by SHA-256.
+
+If any prerequisite is incomplete or invalid, C10 remains blocked.
+
+== Pilot design before value is exposed
+
+The operator must define and record:
+
+* pilot identifier;
+* deployment jurisdiction and legal entity;
+* exact architecture commit;
+* execution environment / chain / provider;
+* audited contract deployment reference when applicable;
+* value unit or settlement asset;
+* total pilot value cap;
+* per-action cap;
+* per-day cap;
+* maximum number of customers/counterparties;
+* maximum number of paid tasks;
+* start and end window;
+* named SAFE_HALT operator/path;
+* rollback/recovery path.
+
+No cap may be inferred from available wallet balance.
+
+== Pre-value control drill
+
+Before the first paid production task:
+
+. execute SAFE_HALT using the production control path;
+. verify new protected actions are blocked;
+. restore through the approved recovery/migration procedure;
+. execute rollback/checkpoint recovery;
+. verify state/receipt continuity;
+. record immutable trace references.
+
+A simulation-only result is not sufficient for the final C10 record.
+
+== Pilot execution
+
+For every paid task, record at minimum:
+
+* task/receipt identifier;
+* customer/counterparty identifier or privacy-preserving commitment;
+* authorized value;
+* actual settled value;
+* settlement-finality reference;
+* execution/provider reference;
+* policy decision reference;
+* refund/reversal state;
+* protected-liability effect when applicable;
+* timestamp/epoch.
+
+The trace must permit an independent reviewer to connect paid work to settlement without exposing unnecessary private payload.
+
+== Stop conditions
+
+Immediately enter SAFE_HALT and stop creating new paid obligations if any of the following occurs:
+
+* cap bypass;
+* unauthorized action;
+* protected reserve/liability invariant violation;
+* inability to reconcile settlement;
+* root/guardian/session authority anomaly;
+* evidence/receipt integrity failure;
+* unbounded retry or duplicate irreversible action;
+* material legal-review condition violation;
+* incident whose risk is not contained by the approved pilot scope.
+
+Restart requires explicit incident disposition and, when the cause changes a prerequisite gate, rerunning that gate and C10 preflight.
+
+== Incident log
+
+Maintain an incident log even when no incidents occur.
+
+A zero-incident pilot must contain an explicit empty log artifact rather than omit the log.
+
+Each incident should include:
+
+* stable incident ID;
+* detection time;
+* severity;
+* affected task/value;
+* whether SAFE_HALT was activated;
+* containment;
+* root cause;
+* remediation;
+* regression evidence;
+* closure state.
+
+== Completion metrics
+
+A completed C10 evidence record must report:
+
+* paid tasks started;
+* paid tasks completed;
+* finalized settlements;
+* refunds/reversals;
+* cap-bypass events;
+* unauthorized actions;
+* incident count.
+
+At least one real paid task and one finalized settlement are required.
+
+C10 cannot pass if:
+
+* cap-bypass events > 0;
+* unauthorized actions > 0;
+* SAFE_HALT production drill failed;
+* rollback production drill failed;
+* settlement trace is incomplete;
+* incident log is missing;
+* prerequisite evidence changed without a new preflight.
+
+== Final disposition
+
+Allowed final dispositions:
+
+* `PASS`;
+* `FAIL`.
+
+`PASS` closes C10 only when the machine validator also accepts the evidence.
+
+A failed or aborted pilot should remain recorded. It must not be deleted and replaced by a later successful run without retaining the earlier incident/evidence history.
+
+== No automatic scale-up
+
+Passing C10 does not authorize automatic increases in:
+
+* spend caps;
+* number of customers;
+* autonomy;
+* supported assets;
+* jurisdictions;
+* contract call surface;
+* provider concentration;
+* data sensitivity.
+
+Any material expansion requires its own staged review.

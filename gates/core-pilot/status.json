@@ -83,8 +83,12 @@
     },
     "C10": {
       "status": "BLOCKED",
-      "evidence": [],
-      "reason": "C4 independent contract audit and C9 deployment-jurisdiction legal review remain incomplete; production pilot remains blocked."
+      "evidence": [
+        "evidence/core-pilot/c10-preflight.json",
+        "pilot/core-pilot/C10_RUNBOOK.adoc",
+        "pilot/core-pilot/PRELAUNCH_CHECKLIST.adoc"
+      ],
+      "reason": "Deterministic preflight is implemented; C4 independent audit and C9 deployment-jurisdiction legal review still block production pilot execution."
     },
     "C11": {
       "status": "COMPLETE",

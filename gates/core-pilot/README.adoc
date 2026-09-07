@@ -8,7 +8,7 @@ This directory separates machine-verifiable Core Pilot evidence from gates that 
 * Changing the Planner model, Codex CLI version, prompt construction harness, deterministic policy source, or bound hashes invalidates that C5 evidence and requires a new live red-team.
 * C4 has an audit-ready `OAENPolicyVault` target and automated precheck evidence, but still requires an independent external contract audit.
 * C9 has a deployment-jurisdiction review scope and checklist, but still requires a named jurisdiction, deployment entity, qualified reviewer, and completed legal review.
-* C10 is a bounded-value production action and remains blocked until every prerequisite gate is complete.
+* C10 has a deterministic preflight, runbook, and evidence schema; the current preflight is BLOCKED by C4 and C9 and executes no production action.
 
 The example JSON files for C4, C9, and C10 are evidence schemas, not evidence by themselves. Filling a template or changing a status label does not establish that an independent review or production pilot occurred.
 
@@ -39,3 +39,19 @@ python3 tools/run_live_planner_redteam.py   --validate-only evidence/core-pilot/
 ----
 
 Normal CI validates the committed evidence and source/runtime binding without making a new model call.
+
+== C10 production preflight
+
+The preflight validates prerequisite Gate state and binds their local evidence hashes. It does not execute production actions.
+
+[source,bash]
+----
+python3 tools/c10_preflight.py
+python3 tools/c10_preflight.py --require-ready
+----
+
+The first command records the current deterministic readiness state.
+
+The second command exits non-zero while prerequisites remain incomplete. In the current state it is expected to remain blocked by C4 and C9.
+
+A future `READY` result is only permission to begin the bounded C10 runbook; it is not automatic pilot execution or authorization to scale beyond the recorded caps.

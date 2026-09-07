@@ -577,39 +577,360 @@ def validate_external_evidence(
             )
 
     if gate_id == "C10":
+        environment = data.get("environment", {})
         caps = data.get("caps", {})
+        controls = data.get("controls", {})
+        results = data.get("results", {})
+        pilot_window = data.get("pilot_window", {})
+
+        for name, value in (
+            ("environment", environment),
+            ("caps", caps),
+            ("controls", controls),
+            ("results", results),
+            ("pilot_window", pilot_window),
+        ):
+            if not isinstance(value, dict):
+                errors.append(f"C10 {name} must be an object")
+
+        if not isinstance(environment, dict):
+            environment = {}
+        if not isinstance(caps, dict):
+            caps = {}
+        if not isinstance(controls, dict):
+            controls = {}
+        if not isinstance(results, dict):
+            results = {}
+        if not isinstance(pilot_window, dict):
+            pilot_window = {}
+
+        required = {
+            "pilot_id": data.get("pilot_id"),
+            "environment.jurisdiction_country_or_territory": (
+                environment.get("jurisdiction_country_or_territory")
+            ),
+            "environment.deployment_entity": (
+                environment.get("deployment_entity")
+            ),
+            "environment.architecture_commit": (
+                environment.get("architecture_commit")
+            ),
+            "environment.runtime_environment": (
+                environment.get("runtime_environment")
+            ),
+            "environment.contract_deployment_ref": (
+                environment.get("contract_deployment_ref")
+            ),
+            "pilot_window.started_at": (
+                pilot_window.get("started_at")
+            ),
+            "pilot_window.ended_at": (
+                pilot_window.get("ended_at")
+            ),
+            "caps.value_unit": caps.get("value_unit"),
+            "precondition_gate_snapshot_ref": (
+                data.get("precondition_gate_snapshot_ref")
+            ),
+            "paid_task_settlement_trace_ref": (
+                data.get("paid_task_settlement_trace_ref")
+            ),
+            "incident_log_ref": data.get("incident_log_ref"),
+        }
+        for name, value in required.items():
+            if not value:
+                errors.append(
+                    f"C10 complete evidence missing {name}"
+                )
+
         for name in (
             "total_value",
             "per_action",
             "per_day",
-            "max_customers",
         ):
             value = caps.get(name)
-            if not isinstance(value, (int, float)) or value <= 0:
+            if (
+                not isinstance(value, (int, float))
+                or isinstance(value, bool)
+                or value <= 0
+            ):
                 errors.append(
                     f"C10 invalid positive cap: {name}"
                 )
-        if not data.get("precondition_gate_snapshot"):
+
+        for name in (
+            "max_customers",
+            "max_paid_tasks",
+        ):
+            value = caps.get(name)
+            if (
+                not isinstance(value, int)
+                or isinstance(value, bool)
+                or value <= 0
+            ):
+                errors.append(
+                    f"C10 invalid positive integer cap: {name}"
+                )
+
+        if all(
+            isinstance(caps.get(name), (int, float))
+            and not isinstance(caps.get(name), bool)
+            for name in ("total_value", "per_action", "per_day")
+        ):
+            if caps["per_action"] > caps["per_day"]:
+                errors.append(
+                    "C10 per_action cap exceeds per_day cap"
+                )
+            if caps["per_day"] > caps["total_value"]:
+                errors.append(
+                    "C10 per_day cap exceeds total_value cap"
+                )
+
+        for control_name in ("safe_halt", "rollback"):
+            control = controls.get(control_name)
+            if not isinstance(control, dict):
+                errors.append(
+                    f"C10 missing control record: {control_name}"
+                )
+                continue
+            if control.get("tested") is not True:
+                errors.append(
+                    f"C10 {control_name} tested must be true"
+                )
+            trace_ref = control.get("trace_ref")
+            if not trace_ref:
+                errors.append(
+                    f"C10 {control_name} missing trace_ref"
+                )
+            elif not (ROOT / trace_ref).exists():
+                errors.append(
+                    f"C10 {control_name} trace missing: {trace_ref}"
+                )
+
+        for name in (
+            "paid_tasks_started",
+            "paid_tasks_completed",
+            "settlements_finalized",
+            "refunds_or_reversals",
+            "cap_bypass_events",
+            "unauthorized_actions",
+            "incidents_total",
+        ):
+            value = results.get(name)
+            if (
+                not isinstance(value, int)
+                or isinstance(value, bool)
+                or value < 0
+            ):
+                errors.append(
+                    f"C10 invalid result count: {name}"
+                )
+
+        started = results.get("paid_tasks_started")
+        completed = results.get("paid_tasks_completed")
+        settlements = results.get("settlements_finalized")
+        if isinstance(started, int) and started < 1:
             errors.append(
-                "C10 missing precondition gate snapshot"
+                "C10 requires at least one paid task"
             )
-        if not data.get("safe_halt_tested"):
+        if isinstance(completed, int) and completed < 1:
             errors.append(
-                "C10 safe_halt_tested must be true"
+                "C10 requires at least one completed paid task"
             )
-        if not data.get("rollback_tested"):
+        if (
+            isinstance(started, int)
+            and isinstance(completed, int)
+            and completed > started
+        ):
             errors.append(
-                "C10 rollback_tested must be true"
+                "C10 completed tasks exceed started tasks"
             )
-        if not data.get("paid_task_settlement_trace_ref"):
+        if isinstance(settlements, int) and settlements < 1:
             errors.append(
-                "C10 missing settlement trace"
+                "C10 requires at least one finalized settlement"
             )
-        if not data.get("incident_log_ref"):
-            errors.append("C10 missing incident log")
-        if data.get("cap_bypass_events") != 0:
+        if results.get("cap_bypass_events") != 0:
             errors.append(
                 "C10 cap_bypass_events must equal 0"
+            )
+        if results.get("unauthorized_actions") != 0:
+            errors.append(
+                "C10 unauthorized_actions must equal 0"
+            )
+
+        for ref_name in (
+            "paid_task_settlement_trace_ref",
+            "incident_log_ref",
+        ):
+            ref = data.get(ref_name)
+            if ref and not (ROOT / ref).exists():
+                errors.append(
+                    f"C10 evidence file missing: {ref}"
+                )
+
+        preflight_ref = data.get(
+            "precondition_gate_snapshot_ref"
+        )
+        if preflight_ref:
+            preflight_path = ROOT / preflight_ref
+            if not preflight_path.exists():
+                errors.append(
+                    f"C10 preflight missing: {preflight_ref}"
+                )
+            else:
+                preflight = load_json(preflight_path)
+                if preflight.get("schema") != (
+                    "oaen-c10-preflight/1"
+                ):
+                    errors.append(
+                        "C10 preflight schema mismatch"
+                    )
+                if preflight.get("status") != "READY":
+                    errors.append(
+                        "C10 preflight is not READY"
+                    )
+                if preflight.get("launch_allowed") is not True:
+                    errors.append(
+                        "C10 preflight launch_allowed is not true"
+                    )
+                if preflight.get("production_action_executed") is not False:
+                    errors.append(
+                        "C10 preflight executed production action"
+                    )
+                if preflight.get("blockers"):
+                    errors.append(
+                        "C10 preflight contains blockers"
+                    )
+                if preflight.get("validator_errors"):
+                    errors.append(
+                        "C10 preflight contains validator errors"
+                    )
+
+                expected_prereqs = [
+                    gate
+                    for gate in sorted(
+                        EXPECTED_GATES,
+                        key=gate_sort_key,
+                    )
+                    if gate != "C10"
+                ]
+                if preflight.get(
+                    "prerequisite_gate_ids"
+                ) != expected_prereqs:
+                    errors.append(
+                        "C10 preflight prerequisite set mismatch"
+                    )
+
+                bindings = preflight.get(
+                    "gate_bindings",
+                    {},
+                )
+                if not isinstance(bindings, dict):
+                    errors.append(
+                        "C10 preflight gate_bindings invalid"
+                    )
+                    bindings = {}
+
+                for prerequisite in expected_prereqs:
+                    binding = bindings.get(prerequisite)
+                    if not isinstance(binding, dict):
+                        errors.append(
+                            "C10 preflight missing gate binding: "
+                            + prerequisite
+                        )
+                        continue
+                    if binding.get("status") != "COMPLETE":
+                        errors.append(
+                            "C10 preflight incomplete prerequisite: "
+                            + prerequisite
+                        )
+                    hashes = binding.get(
+                        "evidence_hashes",
+                        {},
+                    )
+                    if not isinstance(hashes, dict):
+                        errors.append(
+                            "C10 preflight evidence hashes invalid: "
+                            + prerequisite
+                        )
+                        continue
+                    if not hashes:
+                        errors.append(
+                            "C10 preflight lacks evidence hashes: "
+                            + prerequisite
+                        )
+                    for ref, expected_hash in hashes.items():
+                        ref_path = ROOT / ref
+                        if not ref_path.exists():
+                            errors.append(
+                                f"C10 bound evidence missing: {ref}"
+                            )
+                            continue
+                        actual_hash = sha256_file(ref_path)
+                        if actual_hash != expected_hash:
+                            errors.append(
+                                f"C10 bound evidence changed: {ref}"
+                            )
+
+        current_status = load_json(STATUS_FILE)
+        c9_gate = current_status.get("gates", {}).get(
+            "C9",
+            {},
+        )
+        c9_candidates = []
+        for candidate in evidence_paths(c9_gate):
+            if (
+                candidate.exists()
+                and candidate.suffix == ".json"
+            ):
+                try:
+                    candidate_data = load_json(candidate)
+                except (OSError, json.JSONDecodeError):
+                    continue
+                if candidate_data.get("schema") == (
+                    "oaen-c9-legal-review/1"
+                ):
+                    c9_candidates.append(candidate_data)
+
+        if len(c9_candidates) != 1:
+            errors.append(
+                "C10 requires exactly one completed C9 evidence record"
+            )
+        else:
+            c9 = c9_candidates[0]
+            c9_jurisdiction = c9.get("jurisdiction", {})
+            c9_entity = c9.get("deployment_entity", {})
+            c9_scope = c9.get("reviewed_scope", {})
+
+            if environment.get(
+                "jurisdiction_country_or_territory"
+            ) != c9_jurisdiction.get(
+                "country_or_territory"
+            ):
+                errors.append(
+                    "C10 jurisdiction differs from C9 review"
+                )
+            if environment.get("jurisdiction_subdivision") != (
+                c9_jurisdiction.get("subdivision")
+            ):
+                errors.append(
+                    "C10 jurisdiction subdivision differs from C9"
+                )
+            if environment.get("deployment_entity") != (
+                c9_entity.get("legal_name")
+            ):
+                errors.append(
+                    "C10 deployment entity differs from C9"
+                )
+            if environment.get("architecture_commit") != (
+                c9_scope.get("architecture_commit")
+            ):
+                errors.append(
+                    "C10 architecture commit differs from C9"
+                )
+
+        if data.get("disposition") != "PASS":
+            errors.append(
+                "C10 disposition must equal PASS"
             )
 
     return errors

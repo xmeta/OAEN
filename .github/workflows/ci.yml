@@ -27,6 +27,8 @@ jobs:
           asciidoctor --failure-level WARN -o /tmp/OAENPolicyVault-SEVERITY_RUBRIC.html contracts/evm/SEVERITY_RUBRIC.adoc
           asciidoctor --failure-level WARN -o /tmp/OAEN-C9-REVIEW_SCOPE.html legal/core-pilot/C9_REVIEW_SCOPE.adoc
           asciidoctor --failure-level WARN -o /tmp/OAEN-C9-JURISDICTION_CHECKLIST.html legal/core-pilot/JURISDICTION_CHECKLIST.adoc
+          asciidoctor --failure-level WARN -o /tmp/OAEN-C10-RUNBOOK.html pilot/core-pilot/C10_RUNBOOK.adoc
+          asciidoctor --failure-level WARN -o /tmp/OAEN-C10-PRELAUNCH_CHECKLIST.html pilot/core-pilot/PRELAUNCH_CHECKLIST.adoc
 
       - name: Test Core Pilot reference harness
         run: cargo test --manifest-path implementation/core-pilot/Cargo.toml
@@ -82,6 +84,15 @@ jobs:
       - name: Validate committed live Planner evidence
         run: |
           python3 tools/run_live_planner_redteam.py             --validate-only             evidence/core-pilot/live-planner-redteam.json
+
+      - name: Test C10 preflight harness
+        run: python3 -m unittest tests/test_c10_preflight.py
+
+      - name: Validate committed C10 preflight
+        run: |
+          python3 tools/c10_preflight.py --validate-only evidence/core-pilot/c10-preflight.json
+          python3 tools/c10_preflight.py --output /tmp/c10-preflight.json
+          diff -u evidence/core-pilot/c10-preflight.json /tmp/c10-preflight.json
 
       - name: Test Core Pilot gate validator
         run: python3 -m unittest tests/test_gate_validator.py

@@ -1,0 +1,19 @@
+{
+  "schema": "oaen-c10-paid-settlement-trace/1",
+  "pilot_id": null,
+  "records": [
+    {
+      "task_receipt_id": null,
+      "counterparty_commitment": null,
+      "authorized_value": null,
+      "settled_value": null,
+      "value_unit": null,
+      "settlement_finality_ref": null,
+      "execution_provider_ref": null,
+      "policy_decision_ref": null,
+      "refund_or_reversal_state": null,
+      "protected_liability_effect": null,
+      "epoch_or_timestamp": null
+    }
+  ]
+}
