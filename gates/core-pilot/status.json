@@ -78,7 +78,8 @@
       "status": "PENDING_EXTERNAL",
       "evidence": [
         "legal/core-pilot/C9_REVIEW_SCOPE.adoc",
-        "legal/core-pilot/JURISDICTION_CHECKLIST.adoc"
+        "legal/core-pilot/JURISDICTION_CHECKLIST.adoc",
+        "legal/core-pilot/LEGAL_REVIEW_HANDOFF.adoc"
       ],
       "reason": "Deployment-jurisdiction review gate is review-ready; jurisdiction, deployment entity, qualified reviewer, and completed legal review remain required."
     },

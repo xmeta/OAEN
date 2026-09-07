@@ -122,5 +122,6 @@
   },
   "conditions": [],
   "deployment_disposition": "NOT_REVIEWED",
-  "change_invalidation_acknowledged": false
+  "change_invalidation_acknowledged": false,
+  "review_sha256": null
 }

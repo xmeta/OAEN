@@ -91,7 +91,8 @@
     "C9": {
       "evidence_hashes": {
         "legal/core-pilot/C9_REVIEW_SCOPE.adoc": "470813d720c5d11215bcc28ca4bfe03f6dba6eb99523e2a47215f6cc5189219f",
-        "legal/core-pilot/JURISDICTION_CHECKLIST.adoc": "166777012a47f0479761de71611c9320b5eb33f71ed5306dcd80a75447366f8c"
+        "legal/core-pilot/JURISDICTION_CHECKLIST.adoc": "166777012a47f0479761de71611c9320b5eb33f71ed5306dcd80a75447366f8c",
+        "legal/core-pilot/LEGAL_REVIEW_HANDOFF.adoc": "5ce2501317b507a49c428a71c15e858cd3b156fdb38ab96c0698b7d56babfa30"
       },
       "status": "PENDING_EXTERNAL"
     }
@@ -119,7 +120,7 @@
   "status": "BLOCKED",
   "status_file": {
     "ref": "gates/core-pilot/status.json",
-    "sha256": "fbaea4c348cde7e61497f7c719c5ad8b9e5e05a23ec7a2026b2e0f941556fc73"
+    "sha256": "9681b1b6f0fee3fbea224b41c98fe2ba6a24360eb51a1d119477076ba77684b7"
   },
   "validator_errors": []
 }

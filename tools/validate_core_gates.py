@@ -397,6 +397,7 @@ def validate_external_evidence(
             ),
             "reviewer.review_date": reviewer.get("review_date"),
             "review_ref": data.get("review_ref"),
+            "review_sha256": data.get("review_sha256"),
         }
         for name, value in required.items():
             if not value:
@@ -404,10 +405,62 @@ def validate_external_evidence(
                     f"C9 complete evidence missing {name}"
                 )
 
-        for ref_name in (
+        architecture_commit = scope.get("architecture_commit")
+        if not (
+            isinstance(architecture_commit, str)
+            and len(architecture_commit) == 40
+            and all(
+                ch in "0123456789abcdefABCDEF"
+                for ch in architecture_commit
+            )
+        ):
+            errors.append(
+                "C9 architecture_commit must be a 40-hex Git commit"
+            )
+
+        review_sha = data.get("review_sha256")
+        if not (
+            isinstance(review_sha, str)
+            and len(review_sha) == 64
+            and all(
+                ch in "0123456789abcdefABCDEF"
+                for ch in review_sha
+            )
+        ):
+            errors.append(
+                "C9 review_sha256 must be a 64-hex SHA-256"
+            )
+
+        review_ref = data.get("review_ref")
+        if (
+            isinstance(review_ref, str)
+            and review_ref
+            and "://" not in review_ref
+        ):
+            review_path = ROOT / review_ref
+            if not review_path.exists():
+                errors.append(
+                    f"C9 local legal review missing: {review_ref}"
+                )
+            elif (
+                isinstance(review_sha, str)
+                and len(review_sha) == 64
+                and sha256_file(review_path) != review_sha.lower()
+            ):
+                errors.append(
+                    "C9 local legal review SHA-256 mismatch"
+                )
+
+        bound_scope_refs = (
+            "service_scope_ref",
+            "data_flow_ref",
+            "payment_flow_ref",
+            "authority_model_ref",
             "c9_scope_ref",
             "jurisdiction_checklist_ref",
-        ):
+        )
+
+        for ref_name in bound_scope_refs:
             ref = scope.get(ref_name)
             if ref:
                 ref_path = ROOT / ref
@@ -422,10 +475,7 @@ def validate_external_evidence(
                 "C9 scope_hashes must be a non-empty object"
             )
         else:
-            for ref_name in (
-                "c9_scope_ref",
-                "jurisdiction_checklist_ref",
-            ):
+            for ref_name in bound_scope_refs:
                 ref = scope.get(ref_name)
                 if not ref:
                     continue

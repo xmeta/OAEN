@@ -28,6 +28,7 @@ jobs:
           asciidoctor --failure-level WARN -o /tmp/OAENPolicyVault-AUDIT_HANDOFF.html contracts/evm/AUDIT_HANDOFF.adoc
           asciidoctor --failure-level WARN -o /tmp/OAEN-C9-REVIEW_SCOPE.html legal/core-pilot/C9_REVIEW_SCOPE.adoc
           asciidoctor --failure-level WARN -o /tmp/OAEN-C9-JURISDICTION_CHECKLIST.html legal/core-pilot/JURISDICTION_CHECKLIST.adoc
+          asciidoctor --failure-level WARN -o /tmp/OAEN-C9-LEGAL_REVIEW_HANDOFF.html legal/core-pilot/LEGAL_REVIEW_HANDOFF.adoc
           asciidoctor --failure-level WARN -o /tmp/OAEN-C10-RUNBOOK.html pilot/core-pilot/C10_RUNBOOK.adoc
           asciidoctor --failure-level WARN -o /tmp/OAEN-C10-PRELAUNCH_CHECKLIST.html pilot/core-pilot/PRELAUNCH_CHECKLIST.adoc
 

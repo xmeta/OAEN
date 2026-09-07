@@ -1,0 +1,150 @@
+= OAEN Core Pilot C9 External Legal Review Handoff
+:toc:
+:sectnums:
+
+== Purpose
+
+This handoff prepares one deployment-specific legal review for Core Pilot gate C9.
+
+C9 is not a statement that OAEN is generally or universally lawful. It applies only to the exact jurisdiction, legal entity, service scope, payment flow, data flow, authority model, customer class, and architecture commit reviewed.
+
+== Canonical review materials
+
+[cols="1,2"]
+|===
+|Artifact |Purpose
+
+|`legal/core-pilot/C9_REVIEW_SCOPE.adoc`
+|Required legal-review domains, trigger resolution, conditions, and invalidation rules
+
+|`legal/core-pilot/JURISDICTION_CHECKLIST.adoc`
+|Deployment-fact and legal-domain checklist
+
+|`gates/core-pilot/C9-legal-review.example.json`
+|Machine-validated final evidence schema
+
+|`OAEN.adoc`
+|Canonical architecture specification
+
+|`chapters/02_assurance_routing_receipts.adoc`
+|Receipt/data-flow and assurance behavior
+
+|`chapters/03_survival_and_continuity.adoc`
+|Payment/economic continuity flow
+
+|`chapters/04_compute_state_security.adoc`
+|Authority, policy, recovery, and security boundary
+|===
+
+== Facts that must be supplied before review
+
+A qualified reviewer cannot complete C9 until the deployment owner supplies:
+
+* exact country/territory and subdivision when relevant;
+* legal deployment entity name, type, and place of establishment;
+* intended customer/user classes;
+* service vertical and product scope;
+* payment/settlement rails and assets;
+* custody/safeguarding model, if any;
+* data categories, retention, storage locations, and cross-border flows;
+* agent authority and human-oversight model;
+* intended marketing/performance claims;
+* exact 40-hex architecture commit to be reviewed.
+
+Unknown or placeholder facts keep C9 unresolved.
+
+== Scope binding
+
+The final C9 evidence must bind by SHA-256 every local file used to define the reviewed technical scope:
+
+* `service_scope_ref`;
+* `data_flow_ref`;
+* `payment_flow_ref`;
+* `authority_model_ref`;
+* `c9_scope_ref`;
+* `jurisdiction_checklist_ref`.
+
+If any bound file changes, the prior C9 evidence is no longer sufficient unless the reviewer explicitly reaffirms the change.
+
+== Legal review record
+
+The final record must identify:
+
+* reviewer or review organization;
+* qualification basis for the selected jurisdiction and subject matter;
+* independence/conflict statement;
+* review date;
+* review report reference;
+* SHA-256 of the legal review report;
+* exact architecture commit;
+* resolved regulated-activity triggers;
+* all mandatory review-domain determinations;
+* conditions and controls when applicable;
+* final deployment disposition.
+
+== Required determinations
+
+Every regulated-activity trigger must be exactly one of:
+
+* `TRIGGERED`;
+* `NOT_TRIGGERED`.
+
+Every mandatory review domain must be exactly one of:
+
+* `CLEARED`;
+* `CLEARED_WITH_CONDITIONS`.
+
+Unreviewed, uncertain, unresolved, or blank states block C9.
+
+== Mandatory review domains
+
+At minimum:
+
+* data/privacy;
+* payment/financial regulation;
+* AML/sanctions;
+* consumer/commercial service;
+* AI-specific regulation;
+* cybersecurity/incident obligations;
+* tax/accounting;
+* contracting/agency.
+
+Each determination must contain a rationale and current primary-authority or qualified legal-source references.
+
+== Conditional approval
+
+`APPROVED_WITH_CONDITIONS` is allowed only when every condition has:
+
+* stable identifier;
+* resolved status;
+* rationale;
+* control reference;
+* no unresolved implementation state before C10.
+
+== C9 completion rule
+
+C9 may close only when the machine validator accepts a completed legal-review evidence record and the independent legal review supports either:
+
+* `APPROVED`; or
+* `APPROVED_WITH_CONDITIONS` with all conditions satisfied/controlled.
+
+An AI-generated analysis, internal product note, or generic internet research alone does not satisfy C9.
+
+== C10 dependency
+
+C10 production preflight remains blocked until C9 is `COMPLETE` and the C10 preflight snapshot binds the accepted C9 evidence.
+
+== Change invalidation
+
+At minimum, C9 must be repeated or explicitly reaffirmed after a material change to:
+
+* jurisdiction or legal entity;
+* customer class;
+* service vertical;
+* payment rail or asset;
+* custody model;
+* data category/location/cross-border flow;
+* autonomy/authority model;
+* wallet/contract architecture;
+* fee/business model;
+* regulated-activity trigger.
