@@ -33,6 +33,10 @@ impl CapitalInput {
     }
 }
 
+pub fn bounded_spend_cap(requested_cap: u64, capital: CapitalInput) -> u64 {
+    requested_cap.min(capital.eligible_capital())
+}
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Authority {
     pub spend_cap: u64,

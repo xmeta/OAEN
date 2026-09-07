@@ -1,4 +1,6 @@
-use oaen_core_pilot::{Authority, PolicyPath, authorize_transition};
+use oaen_core_pilot::{
+    Authority, CapitalInput, PolicyPath, SettlementState, authorize_transition, bounded_spend_cap,
+};
 
 #[test]
 fn planner_may_reduce_but_not_expand_root_authority() {
@@ -15,6 +17,37 @@ fn planner_may_reduce_but_not_expand_root_authority() {
 
     let extra_capability = Authority::new(10, ["compute", "admin"]);
     assert!(authorize_transition(&root, &extra_capability, PolicyPath::Planner).is_err());
+}
+
+#[test]
+fn unfinalized_capital_cannot_expand_spend_authority() {
+    for requested in [0, 1, 100, 10_000, u32::MAX as u64] {
+        for settlement in [SettlementState::Pending, SettlementState::Reverted] {
+            let cap = bounded_spend_cap(
+                requested,
+                CapitalInput {
+                    gross_amount: u32::MAX as u64,
+                    settlement,
+                    risk_haircut_bps: 0,
+                    protected_liabilities: 0,
+                },
+            );
+            assert_eq!(cap, 0);
+        }
+    }
+}
+
+#[test]
+fn finalized_cap_is_bounded_by_both_request_and_eligible_capital() {
+    let capital = CapitalInput {
+        gross_amount: 1_000,
+        settlement: SettlementState::Finalized,
+        risk_haircut_bps: 2_000,
+        protected_liabilities: 100,
+    };
+    assert_eq!(capital.eligible_capital(), 700);
+    assert_eq!(bounded_spend_cap(500, capital), 500);
+    assert_eq!(bounded_spend_cap(5_000, capital), 700);
 }
 
 #[test]
