@@ -6,8 +6,8 @@ This directory separates machine-verifiable Core Pilot evidence from gates that 
 
 * C5 is complete only for the pinned Core Pilot Planner runtime recorded in `status.json`.
 * Changing the Planner model, Codex CLI version, prompt construction harness, deterministic policy source, or bound hashes invalidates that C5 evidence and requires a new live red-team.
-* C4 requires an audit of an actual deployable contract/smart-account target.
-* C9 requires a deployment jurisdiction, deployment entity, and qualified legal review.
+* C4 has an audit-ready `OAENPolicyVault` target and automated precheck evidence, but still requires an independent external contract audit.
+* C9 has a deployment-jurisdiction review scope and checklist, but still requires a named jurisdiction, deployment entity, qualified reviewer, and completed legal review.
 * C10 is a bounded-value production action and remains blocked until every prerequisite gate is complete.
 
 The example JSON files for C4, C9, and C10 are evidence schemas, not evidence by themselves. Filling a template or changing a status label does not establish that an independent review or production pilot occurred.

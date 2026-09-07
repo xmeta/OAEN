@@ -1,0 +1,106 @@
+= OAEN C9 Jurisdiction Review Checklist
+:sectnums:
+
+== Deployment facts
+
+* [ ] Jurisdiction is named precisely.
+* [ ] Deployment legal entity is named.
+* [ ] Entity type and establishment location are recorded.
+* [ ] Customer/user classes are identified.
+* [ ] Service vertical and product scope are identified.
+* [ ] Architecture commit/snapshot is pinned.
+* [ ] Payment/settlement flow is documented.
+* [ ] Data-flow and retention model is documented.
+* [ ] Agent authority/human-oversight model is documented.
+
+== Reviewer facts
+
+* [ ] Reviewer identity/organization is recorded.
+* [ ] Qualification basis is recorded.
+* [ ] Review date is recorded.
+* [ ] Primary/current authority sources are cited where material.
+* [ ] Conflicts/independence are disclosed.
+
+== Data/privacy
+
+* [ ] Data categories classified.
+* [ ] Personal/sensitive data determination made.
+* [ ] Role allocation determined.
+* [ ] Purpose/legal-basis or analogous requirement determined.
+* [ ] Retention/deletion requirements determined.
+* [ ] Cross-border transfer reviewed.
+* [ ] Automated decision/profiling reviewed.
+* [ ] User/data-subject rights reviewed.
+* [ ] Incident/breach obligations reviewed.
+
+== Payments/financial
+
+* [ ] Payment-service trigger reviewed.
+* [ ] Stored-value/e-money trigger reviewed.
+* [ ] Money-transmission trigger reviewed.
+* [ ] Custody/safeguarding trigger reviewed.
+* [ ] Exchange/conversion trigger reviewed.
+* [ ] Securities/investment/lending trigger reviewed.
+* [ ] Crypto/virtual-asset trigger reviewed.
+* [ ] Licensing/registration/reporting requirements resolved.
+
+== AML/sanctions
+
+* [ ] KYC/identity obligation reviewed.
+* [ ] Transaction-monitoring obligation reviewed.
+* [ ] Sanctions obligation reviewed.
+* [ ] Suspicious-activity reporting reviewed.
+* [ ] Geographic restrictions reviewed.
+
+== Consumer/commercial
+
+* [ ] Required service disclosures reviewed.
+* [ ] Price/fee transparency reviewed.
+* [ ] Refund/cancellation rules reviewed.
+* [ ] Complaint handling reviewed.
+* [ ] Liability/agency attribution reviewed.
+* [ ] B2B/B2C distinction reviewed.
+* [ ] Marketing/performance claims reviewed.
+
+== AI-specific
+
+* [ ] Provider/deployer/operator role reviewed.
+* [ ] Prohibited-practice/risk classification reviewed.
+* [ ] Transparency/disclosure obligations reviewed.
+* [ ] Human-oversight obligations reviewed.
+* [ ] Logging/evaluation obligations reviewed.
+* [ ] Incident/reporting obligations reviewed.
+* [ ] Sector-specific AI rules reviewed.
+
+== Cybersecurity
+
+* [ ] Mandatory security measures reviewed.
+* [ ] Incident-notification duties reviewed.
+* [ ] Outsourcing/cloud-provider duties reviewed.
+* [ ] Security-log/record-retention duties reviewed.
+* [ ] Critical/essential-service status reviewed if relevant.
+
+== Tax/accounting
+
+* [ ] Revenue/expense characterization reviewed.
+* [ ] Indirect/consumption tax reviewed.
+* [ ] Withholding reviewed.
+* [ ] Nexus/permanent-establishment concerns reviewed.
+* [ ] Digital-asset accounting reviewed if relevant.
+* [ ] Record-retention duties reviewed.
+
+== Contracting/agency
+
+* [ ] Authority of automated agent to create obligations reviewed.
+* [ ] Attribution to legal entity reviewed.
+* [ ] Delegation/subcontracting terms reviewed.
+* [ ] Machine-mediated agreement enforceability reviewed.
+
+== Final gate
+
+* [ ] Every regulated-activity trigger is resolved.
+* [ ] Every mandatory review domain is resolved.
+* [ ] No condition is `OPEN` or `UNRESOLVED`.
+* [ ] Review report is referenced.
+* [ ] Final disposition is `APPROVED` or `APPROVED_WITH_CONDITIONS`.
+* [ ] Change-invalidation triggers are documented.

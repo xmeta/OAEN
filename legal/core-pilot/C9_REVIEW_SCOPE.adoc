@@ -1,0 +1,194 @@
+= OAEN Core Pilot C9 Deployment-Jurisdiction Legal Review Scope
+:toc:
+:sectnums:
+
+== Purpose
+
+C9 is a deployment gate, not a claim that OAEN is universally lawful.
+
+The review must answer whether one specific deployment, by one identified legal entity, in one identified jurisdiction, with one pinned technical and commercial scope, may proceed and under what conditions.
+
+A conclusion for one deployment does not automatically transfer to another jurisdiction, entity, customer segment, payment rail, data flow, or product scope.
+
+== Required deployment identity
+
+A completed review must identify:
+
+* jurisdiction and sub-jurisdiction when relevant;
+* legal deployment entity;
+* entity type and place of establishment;
+* intended customer/user classes;
+* intended service description;
+* intended payment and settlement rails;
+* intended data categories and data locations;
+* intended agent autonomy and human-oversight model;
+* exact architecture/configuration snapshot reviewed.
+
+If any of these are materially unknown, C9 remains unresolved.
+
+== Required reviewer
+
+The review record must identify a qualified reviewer and state the basis for qualification for the selected jurisdiction and subject matter.
+
+The reviewer must be independent enough to provide a meaningful legal assessment. Internal product notes or an AI-generated analysis alone do not satisfy C9.
+
+== Review domains
+
+At minimum, the reviewer must make an explicit determination for each domain below.
+
+=== Data and privacy
+
+Review whether the deployment triggers obligations concerning:
+
+* collection, use, retention, deletion, and disclosure of personal data;
+* sensitive/special-category data;
+* controller/processor or analogous role allocation;
+* cross-border transfer;
+* automated decision-making/profiling;
+* data-subject/user rights;
+* security safeguards and breach/incident handling;
+* recordkeeping and retention.
+
+=== Payment and financial regulation
+
+Review whether the deployment or payment flow may constitute or facilitate:
+
+* regulated payment services;
+* stored value/e-money or analogous activity;
+* money transmission;
+* custody of customer assets;
+* exchange/conversion activity;
+* securities, derivatives, investment, or lending activity;
+* virtual-asset/crypto-asset regulated activity;
+* safeguarding, capital, licensing, registration, or reporting duties.
+
+A simple use of a payment rail does not by itself resolve whether the surrounding service is regulated.
+
+=== AML, sanctions, and financial-crime controls
+
+Review whether the deployment requires:
+
+* customer or counterparty identification;
+* transaction monitoring;
+* sanctions screening;
+* suspicious-activity reporting;
+* travel-rule or analogous transfer data;
+* geographic or counterparty restrictions.
+
+=== Consumer and commercial service
+
+Review:
+
+* required disclosures;
+* pricing/fee transparency;
+* refund/cancellation obligations;
+* unfair/deceptive practice restrictions;
+* complaint handling;
+* liability allocation;
+* service availability representations;
+* treatment of automated-agent actions;
+* business-to-consumer versus business-to-business differences.
+
+=== AI-specific regulation
+
+Review any jurisdiction-specific AI obligations relevant to the actual use case, including:
+
+* provider/deployer/operator classification;
+* risk-tier or prohibited-practice analysis;
+* transparency or disclosure;
+* human oversight;
+* logging/recordkeeping;
+* evaluation, testing, or incident duties;
+* sector-specific AI rules.
+
+=== Cybersecurity and incident obligations
+
+Review:
+
+* mandatory technical or organizational measures;
+* incident/breach notification;
+* critical/essential-service rules if applicable;
+* outsourcing/cloud-provider obligations;
+* audit/log retention;
+* vulnerability or security governance obligations.
+
+=== Tax and accounting
+
+Review:
+
+* treatment of agent revenue and expenses;
+* indirect/consumption taxes;
+* withholding;
+* permanent-establishment/nexus concerns;
+* characterization of digital assets/payment instruments;
+* bookkeeping and record-retention requirements.
+
+=== Employment, agency, and contracting
+
+Review whether automated agent actions create issues concerning:
+
+* authority to contract;
+* attribution of agent actions to the deployment entity;
+* delegation/subcontracting;
+* worker/contractor classification where humans contribute;
+* enforceability of machine-mediated agreements.
+
+== Regulated-activity trigger table
+
+The final C9 evidence must contain a non-empty trigger table.
+
+Each potential trigger must be marked exactly one of:
+
+* `TRIGGERED`;
+* `NOT_TRIGGERED`.
+
+`UNCERTAIN`, `UNREVIEWED`, blank, or equivalent unresolved states block C9.
+
+Each trigger entry must include:
+
+* a stable identifier;
+* determination;
+* rationale;
+* current primary-authority reference or qualified legal-source reference;
+* required control/action if triggered.
+
+== Review-domain result states
+
+Every required review domain must be marked exactly one of:
+
+* `CLEARED`;
+* `CLEARED_WITH_CONDITIONS`.
+
+Unresolved states block C9.
+
+`CLEARED_WITH_CONDITIONS` requires explicit conditions and a disposition showing how each condition is satisfied or continuously controlled before C10 production use.
+
+== Change invalidation
+
+C9 must be repeated or explicitly reaffirmed when a material change occurs, including:
+
+* jurisdiction or deployment entity;
+* customer/user class;
+* payment rail or asset;
+* custody model;
+* data category or cross-border data flow;
+* autonomy/authority model;
+* on-chain contract or wallet architecture;
+* regulated-activity trigger;
+* business model or fee model;
+* service vertical.
+
+== C9 completion rule
+
+C9 may be marked complete only when the repository contains a completed evidence record that:
+
+* identifies jurisdiction and deployment entity;
+* identifies a qualified reviewer;
+* pins the reviewed architecture/service/data/payment scope;
+* resolves every regulated-activity trigger;
+* resolves every mandatory review domain;
+* references the legal review;
+* contains no unresolved condition;
+* ends in `APPROVED` or `APPROVED_WITH_CONDITIONS`.
+
+The review is deployment-specific. It must not be represented as universal legal approval.
