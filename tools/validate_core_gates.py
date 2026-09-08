@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
+import math
 import json
 from pathlib import Path
 import sys
@@ -175,6 +177,95 @@ def validate_live_c5(gate: dict) -> list[str]:
     return errors
 
 
+def validate_review_binding(data: dict, gate_id: str) -> list[str]:
+    """Bind completion to the declared review target AND the current source tree."""
+    spec = importlib.util.spec_from_file_location(
+        "oaen_review_binding_targets", ROOT / "tools/generate_external_review_targets.py"
+    )
+    targets = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(targets)
+    targets.ROOT = ROOT
+    manifest_ref = {
+        "C4": "gates/core-pilot/C4-audit-target.json",
+        "C9": "gates/core-pilot/C9-legal-review-target.json",
+    }[gate_id]
+    try:
+        manifest = load_json(ROOT / manifest_ref)
+        errors = getattr(targets, f"validate_{gate_id.lower()}")(manifest)
+    except (OSError, ValueError, RuntimeError, TypeError, AttributeError) as exc:
+        return [f"{gate_id} review target unavailable or invalid: {exc}"]
+    if errors:
+        return errors
+
+    scope_key = "target" if gate_id == "C4" else "reviewed_scope"
+    if not isinstance(data.get(scope_key), dict):
+        return [f"{gate_id} {scope_key} must be an object"]
+
+    if gate_id == "C4":
+        scope = data.get("target", {})
+        if scope.get("commit") != manifest["commit"]:
+            errors.append("C4 completion commit differs from pinned review target")
+        for field in ("precheck_ref", "audit_scope_ref", "threat_model_ref", "severity_rubric_ref"):
+            if scope.get(field) != manifest[field]:
+                errors.append(f"C4 completion target differs for {field}")
+        if scope.get("source_hashes") != manifest["bound_source_hashes"]:
+            errors.append("C4 completion hashes differ from pinned review target")
+        hashes = {
+            f"contracts/evm/{ref}": digest
+            for ref, digest in manifest["bound_source_hashes"].items()
+        }
+        hashes[manifest["precheck_ref"]] = manifest["precheck_sha256"]
+    else:
+        scope = data.get("reviewed_scope", {})
+        if scope.get("architecture_commit") != manifest["architecture_commit"]:
+            errors.append("C9 completion commit differs from pinned review target")
+        for field, expected in manifest["reviewed_scope"].items():
+            if scope.get(field) != expected:
+                errors.append(f"C9 completion target differs for {field}")
+        hashes = manifest["reviewed_scope"]["scope_hashes"]
+
+    for ref, digest in hashes.items():
+        path = ROOT / ref
+        if not path.is_file():
+            errors.append(f"{gate_id} reviewed file missing: {ref}")
+        elif sha256_file(path) != digest:
+            errors.append(f"{gate_id} reviewed file changed: {ref}")
+    return errors
+
+
+def validate_preflight_bindings(snapshot: dict, *, require_current_status: bool = True) -> list[str]:
+    """Compare prerequisite bindings with the authoritative local gate registry.
+
+    Completion checks allow C10's own status to advance after preflight. They
+    still require the complete prerequisite binding set to remain unchanged.
+    """
+    errors = []
+    current = load_json(STATUS_FILE)
+    if require_current_status:
+        expected_status_file = {
+            "ref": STATUS_FILE.relative_to(ROOT).as_posix(),
+            "sha256": sha256_file(STATUS_FILE),
+        }
+        if snapshot.get("status_file") != expected_status_file:
+            errors.append("C10 preflight status_file differs from current registry")
+    bindings = snapshot.get("gate_bindings")
+    expected_ids = EXPECTED_GATES - {"C10"}
+    if not isinstance(bindings, dict) or set(bindings) != expected_ids:
+        return errors + ["C10 preflight gate binding set differs from current registry"]
+
+    for gate_id in sorted(expected_ids, key=gate_sort_key):
+        gate = current.get("gates", {}).get(gate_id, {})
+        hashes = {
+            path.relative_to(ROOT).as_posix(): sha256_file(path)
+            for path in evidence_paths(gate) if path.is_file()
+        }
+        expected = {"status": gate.get("status"), "evidence_hashes": hashes}
+        if bindings[gate_id] != expected:
+            errors.append(f"C10 preflight binding differs from current registry: {gate_id}")
+    return errors
+
+
 def validate_external_evidence(
     path: Path,
     gate_id: str,
@@ -190,6 +281,9 @@ def validate_external_evidence(
         errors.append(
             f"{gate_id} evidence status must be COMPLETE"
         )
+
+    if gate_id in {"C4", "C9"}:
+        errors.extend(validate_review_binding(data, gate_id))
 
     if gate_id == "C4":
         target = data.get("target", {})
@@ -573,6 +667,7 @@ def validate_external_evidence(
         for domain_name in sorted(C9_REQUIRED_DOMAINS):
             domain = domains.get(domain_name)
             if not isinstance(domain, dict):
+                errors.append(f"C9 review domain {domain_name} must be an object")
                 continue
             status = domain.get("status")
             if status not in C9_ALLOWED_DOMAIN_STATUSES:
@@ -740,6 +835,7 @@ def validate_external_evidence(
             if (
                 not isinstance(value, (int, float))
                 or isinstance(value, bool)
+                or (isinstance(value, float) and not math.isfinite(value))
                 or value <= 0
             ):
                 errors.append(
@@ -867,6 +963,9 @@ def validate_external_evidence(
                 )
             else:
                 preflight = load_json(preflight_path)
+                errors.extend(validate_preflight_bindings(
+                    preflight, require_current_status=False
+                ))
                 if preflight.get("schema") != (
                     "oaen-c10-preflight/1"
                 ):

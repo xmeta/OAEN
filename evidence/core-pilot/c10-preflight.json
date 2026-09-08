@@ -1,7 +1,13 @@
 {
   "blockers": [
     "C4",
-    "C9"
+    "C6",
+    "C7",
+    "C8",
+    "C9",
+    "C11",
+    "C13",
+    "C15"
   ],
   "gate_bindings": {
     "C1": {
@@ -14,7 +20,7 @@
       "evidence_hashes": {
         "evidence/core-pilot/economics-evidence.json": "d4164d13c606cbb613786637cae6d429d51ea4a4c75f7ddb1d52afaed02853c9"
       },
-      "status": "COMPLETE"
+      "status": "PARTIAL"
     },
     "C12": {
       "evidence_hashes": {
@@ -26,7 +32,7 @@
       "evidence_hashes": {
         "evidence/core-pilot/resilience-evidence.json": "f1dada30da3412dba22fcf81c9c21dbfdce3d0b6797e448da881e48d0a7dc2f3"
       },
-      "status": "COMPLETE"
+      "status": "PARTIAL"
     },
     "C14": {
       "evidence_hashes": {
@@ -38,7 +44,7 @@
       "evidence_hashes": {
         "evidence/core-pilot/provenance-evidence.json": "3413a428c3e84c1668ed927d52824a2c70c6442bb2ffdde8f5cf71b33fff2534"
       },
-      "status": "COMPLETE"
+      "status": "PARTIAL"
     },
     "C2": {
       "evidence_hashes": {
@@ -60,7 +66,7 @@
         "contracts/evm/THREAT_MODEL.adoc": "d88428e0ddba84ccc157ba34804d8edd5a8e8710ee9755bff25d81cd7a5b5554",
         "contracts/evm/TOOLCHAIN.lock": "cdc77a78fff26370437399923ab3b808b7df24d326c4e56783cf293c141050a5",
         "evidence/core-pilot/c4-contract-precheck.json": "067c4d52b189e2914e35359e680cf7b3c07f62b1bf2050b29869d11c24c0c4b7",
-        "gates/core-pilot/C4-audit-target.json": "bb1d3adbc57a623f6cd273530d5b364d30aca7c9fb4b098d996989442a7a2cc4"
+        "gates/core-pilot/C4-audit-target.json": "df6de2ab03585bbd59a9278667874fec249d56b9d83879a7caf4669a91e41b3b"
       },
       "status": "PENDING_EXTERNAL"
     },
@@ -75,23 +81,23 @@
       "evidence_hashes": {
         "evidence/core-pilot/resilience-evidence.json": "f1dada30da3412dba22fcf81c9c21dbfdce3d0b6797e448da881e48d0a7dc2f3"
       },
-      "status": "COMPLETE"
+      "status": "PARTIAL"
     },
     "C7": {
       "evidence_hashes": {
         "evidence/core-pilot/continuity-privacy-evidence.json": "56c25d2810773b484c6798f48f91c83f5aa8c16b63702dc824a0adb367825739"
       },
-      "status": "COMPLETE"
+      "status": "PARTIAL"
     },
     "C8": {
       "evidence_hashes": {
         "evidence/core-pilot/continuity-privacy-evidence.json": "56c25d2810773b484c6798f48f91c83f5aa8c16b63702dc824a0adb367825739"
       },
-      "status": "COMPLETE"
+      "status": "PARTIAL"
     },
     "C9": {
       "evidence_hashes": {
-        "gates/core-pilot/C9-legal-review-target.json": "5ec6acaf0c087c54d5fa78c198dcb92698a43c048c9690bdd0cd56dfb9528762",
+        "gates/core-pilot/C9-legal-review-target.json": "b1b43525f3a22f8aeae61f861308e16ecaa4a5be1a4670dab9ba196f4b449992",
         "legal/core-pilot/C9_REVIEW_SCOPE.adoc": "470813d720c5d11215bcc28ca4bfe03f6dba6eb99523e2a47215f6cc5189219f",
         "legal/core-pilot/JURISDICTION_CHECKLIST.adoc": "166777012a47f0479761de71611c9320b5eb33f71ed5306dcd80a75447366f8c",
         "legal/core-pilot/LEGAL_REVIEW_HANDOFF.adoc": "5ce2501317b507a49c428a71c15e858cd3b156fdb38ab96c0698b7d56babfa30"
@@ -122,7 +128,7 @@
   "status": "BLOCKED",
   "status_file": {
     "ref": "gates/core-pilot/status.json",
-    "sha256": "1fd6842f00dfdb7ecc21483c2e0a96a979a5711c1753dc429a7f4e5e236c07f1"
+    "sha256": "e98b052732ee034ac5e5e7bca0519ad90401e5fce41ed23c5977711507c0845b"
   },
   "validator_errors": []
 }

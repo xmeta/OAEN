@@ -37,7 +37,7 @@ class GateValidatorTests(unittest.TestCase):
             "status": "COMPLETE",
             "target": {
                 "repository": "xmeta/OAEN",
-                "commit": "a" * 40,
+                "commit": validator.load_json(ROOT / "gates/core-pilot/C4-audit-target.json")["commit"],
                 "components": [
                     "contracts/evm/src/OAENPolicyVault.sol"
                 ],
@@ -102,7 +102,7 @@ class GateValidatorTests(unittest.TestCase):
         status = validator.load_json(validator.STATUS_FILE)
         errors, blockers = validator.validate_status(status)
         self.assertEqual(errors, [])
-        self.assertEqual(blockers, ["C4", "C9"])
+        self.assertEqual(blockers, ["C4", "C6", "C7", "C8", "C9", "C11", "C13", "C15"])
 
     def test_well_formed_external_c4_record_passes_schema_checks(self):
         self.assertEqual(
@@ -186,17 +186,6 @@ class GateValidatorTests(unittest.TestCase):
         checklist_ref = (
             "legal/core-pilot/JURISDICTION_CHECKLIST.adoc"
         )
-        scope_hashes = {
-            ref: validator.sha256_file(ROOT / ref)
-            for ref in (
-                service_ref,
-                data_ref,
-                payment_ref,
-                authority_ref,
-                scope_ref,
-                checklist_ref,
-            )
-        }
         domains = {
             name: {
                 "status": "CLEARED",
@@ -222,14 +211,14 @@ class GateValidatorTests(unittest.TestCase):
                 "place_of_establishment": "Example Jurisdiction",
             },
             "reviewed_scope": {
-                "architecture_commit": "b" * 40,
+                "architecture_commit": validator.load_json(ROOT / "gates/core-pilot/C9-legal-review-target.json")["architecture_commit"],
                 "service_scope_ref": service_ref,
                 "data_flow_ref": data_ref,
                 "payment_flow_ref": payment_ref,
                 "authority_model_ref": authority_ref,
                 "c9_scope_ref": scope_ref,
                 "jurisdiction_checklist_ref": checklist_ref,
-                "scope_hashes": scope_hashes,
+                "scope_hashes": validator.load_json(ROOT / "gates/core-pilot/C9-legal-review-target.json")["reviewed_scope"]["scope_hashes"],
             },
             "reviewer": {
                 "name_or_org": "Qualified Reviewer",

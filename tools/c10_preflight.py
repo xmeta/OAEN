@@ -50,7 +50,7 @@ def build_preflight() -> dict:
         for path in validator.evidence_paths(gate):
             if path.exists():
                 evidence_hashes[
-                    str(path.relative_to(ROOT))
+                    path.relative_to(ROOT).as_posix()
                 ] = validator.sha256_file(path)
         gate_bindings[gate_id] = {
             "status": gate.get("status"),
@@ -70,9 +70,7 @@ def build_preflight() -> dict:
         "launch_allowed": preflight_status == "READY",
         "production_action_executed": False,
         "status_file": {
-            "ref": str(
-                validator.STATUS_FILE.relative_to(ROOT)
-            ),
+            "ref": validator.STATUS_FILE.relative_to(ROOT).as_posix(),
             "sha256": validator.sha256_file(
                 validator.STATUS_FILE
             ),
@@ -89,7 +87,21 @@ def build_preflight() -> dict:
 
 
 def validate_snapshot(data: dict) -> list[str]:
-    errors = []
+    errors = validator.validate_preflight_bindings(data)
+    # Validate prerequisites themselves; C10 completion is a later lifecycle step.
+    current = validator.load_json(validator.STATUS_FILE)
+    prerequisites = {**current, "gates": {**current.get("gates", {})}}
+    prerequisites["gates"]["C10"] = {
+        **prerequisites["gates"].get("C10", {}), "status": "BLOCKED"
+    }
+    current_errors, blockers = validator.validate_status(prerequisites)
+    expected_status = "INVALID" if current_errors else ("BLOCKED" if blockers else "READY")
+    if data.get("status") != expected_status:
+        errors.append("C10 snapshot readiness differs from current prerequisite validation")
+    if data.get("launch_allowed") is not (expected_status == "READY"):
+        errors.append("C10 snapshot launch_allowed differs from current prerequisite validation")
+    if data.get("blockers") != blockers or data.get("validator_errors") != current_errors:
+        errors.append("C10 snapshot validation result differs from current prerequisites")
     if data.get("schema") != "oaen-c10-preflight/1":
         errors.append("unexpected C10 preflight schema")
 
