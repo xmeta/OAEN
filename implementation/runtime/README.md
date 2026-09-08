@@ -10,6 +10,7 @@ From the repository root:
 ```sh
 python -m pip install -r implementation/runtime/requirements.txt
 python -m unittest tests.test_runtime_kernel tests.test_receipt_envelope
+python -m unittest tests.test_executor
 ```
 
 ## Kernel API
@@ -56,6 +57,50 @@ The reference requires DELETE rollback journaling with synchronous EXTRA.
 Use the SQLite backup API or stop all access before taking a consistent backup;
 never copy only the live database file. Restoring a backup requires external reconciliation
 and fencing before execution; do not bootstrap a replacement to bypass lost state.
+
+## Qualified adapter execution
+
+Use `Executor` from `oaen_runtime.executor` for a PREPARED operation, in place of
+the low-level dispatch/unknown calls above:
+
+```python
+executor = Executor(kernel, {"qualified-a": authenticated_adapter})
+result = executor.execute("job-1", {"task": "example"}, generation)
+# After an inconclusive result or UncertainExecution, query without resubmission:
+result = executor.reconcile("job-1", generation)
+```
+
+The registry is supplied by the trusted service and copied at construction. The
+Executor serializes the proposed payload into immutable bytes with `encode_request`,
+checks the reservation hash, commits SUBMITTED, then calls `submit(DispatchRequest)`.
+The body is canonical JSON containing `provider`, `amount` (maximum atomic cost),
+and `payload`. The adapter must preserve these semantics and bind the operation
+key and current generation at the external sink. The common wrapper prevents
+accidental payload changes before submission; it cannot constrain malicious code
+inside a trusted adapter or make an unfenced provider safe.
+
+Adapters implement `submit(request)` and a strictly read-only `lookup(reference)`.
+They return a verified `RemoteEvidence` or `None` for an inconclusive result.
+`OperationReference` carries identity/key/hash/current generation without the
+private payload, allowing recovery without restoring cleartext task data.
+Do not map a provider's raw success/not-found response directly to final evidence.
+
+Timeouts, None and rejected/malformed submission evidence raise `UncertainExecution`
+with a generic message; execute only returns a verified terminal record. A read-only
+reconcile poll may return UNKNOWN when lookup is inconclusive. Reconciliation never calls
+submit, and repeated execute rejects without resending. Process interruption can
+leave SUBMITTED; it has the same held liability as UNKNOWN. A concurrent generation
+takeover can prevent the old owner from marking UNKNOWN, so the new owner must
+reconcile SUBMITTED too. Terminal records cannot be reconciled again through this
+wrapper; use `kernel.get` to read them. No sleep, retry loop, provider failover,
+credential management or network implementation is hidden in this API.
+
+A generation change after dispatch commit can occur before the adapter receives
+the request. Only external sink fencing can reject that old request; an extra
+local generation check cannot eliminate this race. UncertainExecution also covers
+failure to record UNKNOWN (storage failure or concurrent terminal settlement).
+The service must inspect the private journal/current record and provide protected
+operational logging; it must not infer that an exception undoes a remote effect.
 
 ## Private receipts
 
