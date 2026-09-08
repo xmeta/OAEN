@@ -66,7 +66,7 @@
         "contracts/evm/THREAT_MODEL.adoc": "d88428e0ddba84ccc157ba34804d8edd5a8e8710ee9755bff25d81cd7a5b5554",
         "contracts/evm/TOOLCHAIN.lock": "cdc77a78fff26370437399923ab3b808b7df24d326c4e56783cf293c141050a5",
         "evidence/core-pilot/c4-contract-precheck.json": "067c4d52b189e2914e35359e680cf7b3c07f62b1bf2050b29869d11c24c0c4b7",
-        "gates/core-pilot/C4-audit-target.json": "7727ccb5e448c2f71d2030e538e42b393a217b1bd4cbf4d7b2f978ae4624d42e"
+        "gates/core-pilot/C4-audit-target.json": "eb6a7ed3f1af3047a1cba2b64e85bd9a3de3322183294d207474e4b39656f075"
       },
       "status": "PENDING_EXTERNAL"
     },
@@ -97,7 +97,7 @@
     },
     "C9": {
       "evidence_hashes": {
-        "gates/core-pilot/C9-legal-review-target.json": "e873b057937e5a18362fa5f5df4d39c3f9499d3a1b76f73f0b66c496f2a1a127",
+        "gates/core-pilot/C9-legal-review-target.json": "7455379bc740face14fd0713532f0eeb4b15a2fcfd7e2c3a18375e84a50b759a",
         "legal/core-pilot/C9_REVIEW_SCOPE.adoc": "470813d720c5d11215bcc28ca4bfe03f6dba6eb99523e2a47215f6cc5189219f",
         "legal/core-pilot/JURISDICTION_CHECKLIST.adoc": "166777012a47f0479761de71611c9320b5eb33f71ed5306dcd80a75447366f8c",
         "legal/core-pilot/LEGAL_REVIEW_HANDOFF.adoc": "5ce2501317b507a49c428a71c15e858cd3b156fdb38ab96c0698b7d56babfa30"

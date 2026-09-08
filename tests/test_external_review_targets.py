@@ -80,6 +80,17 @@ class ExternalReviewTargetTests(unittest.TestCase):
             errors,
         )
 
+    def test_c9_scope_includes_execution_and_privacy_implementation(self):
+        data = self.c9()
+        hashes = data["reviewed_scope"]["scope_hashes"]
+        for path in ("implementation/runtime/oaen_runtime/kernel.py",
+                     "implementation/runtime/oaen_runtime/receipts.py",
+                     "implementation/runtime/requirements.txt",
+                     "docs/decisions/001-transactional-execution-kernel.md"):
+            self.assertIn(path, hashes)
+        del hashes["implementation/runtime/oaen_runtime/kernel.py"]
+        self.assertTrue(targets.validate_c9(data))
+
     def test_invalid_commit_is_rejected(self):
         c4 = copy.deepcopy(self.c4())
         c4["commit"] = "not-a-commit"

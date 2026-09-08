@@ -108,6 +108,7 @@ def c9_scope_paths(commit: str) -> list[str]:
     tree = git_output([
         "ls-tree", "-r", "--name-only", commit, "--",
         "chapters", "appendices", "schemas", "references.adoc",
+        "implementation/runtime", "docs/decisions",
     ])
     paths.update(tree.decode("utf-8").splitlines())
     return sorted(paths)

@@ -120,6 +120,8 @@ single economic writer per epoch
 
 stale leaderのwriteを拒否する。
 
+この拒否はSQLite内の世代比較だけでは成立しない。副作用を受理するadapter / sinkが、単調なepochと同一operation keyを検証しなければならない。fencing非対応providerへ自動的にleaderを切り替えて未確定操作を再送してはならない。reference runtimeは単一hostの永続トランザクションを実装し、上記の分散quorum、外部sink fencing、rollback-resistant rootを実装済みとは扱わない。
+
 == 15. State and Continuity
 
 === 15.1 AgentはProcessではなく復元可能な状態機械

@@ -27,7 +27,20 @@ tools/
   validate.py
 ----
 
-== Validation
+== Executable Reference
+
+`implementation/runtime/README.md` documents the transactional execution kernel and encrypted receipt service primitives. Section 26.6 defines their authority boundary. Architectural decisions are recorded in `docs/decisions/`.
+
+[source,bash]
+----
+python -m pip install -r implementation/runtime/requirements.txt
+python -m unittest discover -s tests
+cargo test --manifest-path implementation/core-pilot/Cargo.toml
+----
+
+These local references do not establish external audit, legal clearance, deployed provider fencing, or production readiness. `gates/core-pilot/status.json` remains the gate registry.
+
+== Specification Validation
 
 [source,bash]
 ----

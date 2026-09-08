@@ -28,9 +28,9 @@ flat = resolve_file(MAIN)
 checks = {
     "canonical_title": flat.startswith("= Open Agent Economy Network (OAEN)\n"),
     "no_public_version_metadata": re.search(r"^\*Version:\*|OAEN V[0-9]", flat, re.M) is None,
-    "source_fence_even": flat.count("----") % 2 == 0,
-    "admonition_fence_even": flat.count("====") % 2 == 0,
-    "stem_fence_even": flat.count("++++") % 2 == 0,
+    "source_fence_even": flat.splitlines().count("----") % 2 == 0,
+    "admonition_fence_even": flat.splitlines().count("====") % 2 == 0,
+    "stem_fence_even": flat.splitlines().count("++++") % 2 == 0,
     "has_research_contribution_boundary": "Research Contribution Boundary" in flat,
     "has_identification_contract": "PMC Identification Contract" in flat,
     "has_support_abstention": "INSUFFICIENT_SUPPORT" in flat and "NOT_IDENTIFIED" in flat,
