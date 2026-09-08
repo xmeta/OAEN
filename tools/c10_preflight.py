@@ -227,6 +227,7 @@ def main() -> int:
         json.dumps(data, indent=2, sort_keys=True)
         + "\n",
         encoding="utf-8",
+        newline="\n",
     )
     print(json.dumps(data, indent=2, sort_keys=True))
 

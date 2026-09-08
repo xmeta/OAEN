@@ -159,6 +159,7 @@ def write_json(path: Path, data: dict) -> None:
     path.write_text(
         json.dumps(data, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
+        newline="\n",
     )
 
 

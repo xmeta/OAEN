@@ -48,8 +48,8 @@ bad_controls = [(i, ord(ch)) for i, ch in enumerate(flat) if ord(ch) < 32 and ch
 checks["no_forbidden_control_chars"] = not bad_controls
 
 flat = flat.rstrip() + "\n"
-(ROOT / "OAEN_flat.adoc").write_text(flat, encoding="utf-8")
+(ROOT / "OAEN_flat.adoc").write_text(flat, encoding="utf-8", newline="\n")
 report = {"ok": all(checks.values()), "checks": checks, "forbidden_control_chars": bad_controls[:20]}
-(ROOT / "OAEN_validation.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+(ROOT / "OAEN_validation.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 print(json.dumps(report, ensure_ascii=False, indent=2))
 sys.exit(0 if report["ok"] else 1)

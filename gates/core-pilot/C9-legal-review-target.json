@@ -1,5 +1,5 @@
 {
-  "architecture_commit": "20702a4c0edbf42bb8d64f4b071749f10621a638",
+  "architecture_commit": "f621d1a08cb5fe6acf94caddde2b22bbaa45332c",
   "completion_record_template": "gates/core-pilot/C9-legal-review.example.json",
   "external_facts_required": [
     "jurisdiction",
@@ -33,7 +33,7 @@
       "chapters/04_compute_state_security.adoc": "eae8f3e8fe98b19bd07e0083bf786ee7df199062a76a2bae9d127b14b4ca3e5b",
       "chapters/05_market_and_economics.adoc": "c8250bb8ec1399f6caa73cad82ae4eac6c5e8746223b67aa417d33d844089b8e",
       "chapters/06_protocol_operations.adoc": "84da298f2d8cc5bc7adc54e217594eabcdeab8ee811d50b8e3700c1f3cf4ff1b",
-      "chapters/07_readiness_research_conclusion.adoc": "334ee6aa3f27f1de576726d8afde270a51e4b19fbbe5d7f807c381b02b1b8276",
+      "chapters/07_readiness_research_conclusion.adoc": "114b30aaa9a140194e2d7be6fed7841419a85b1e3bbf6906a8810a2847ebf9f7",
       "legal/core-pilot/C9_REVIEW_SCOPE.adoc": "470813d720c5d11215bcc28ca4bfe03f6dba6eb99523e2a47215f6cc5189219f",
       "legal/core-pilot/JURISDICTION_CHECKLIST.adoc": "166777012a47f0479761de71611c9320b5eb33f71ed5306dcd80a75447366f8c",
       "references.adoc": "a181a9e3e1c7fc9b3eedeb3985430bf256d81b4c4459e9d54a0d1373837c3f72",
