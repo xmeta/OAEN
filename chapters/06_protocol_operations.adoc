@@ -29,7 +29,7 @@ paid work
 → checkpoint / restore
 ----
 
-を実証できる。
+を実証する構成を目標とする。実装済みのreferenceとdeploymentで必要な証拠はSection 26.6および各gateで区別する。
 
 === 26.2 Market Extension
 
@@ -83,10 +83,66 @@ PMC unavailable          → fall back to independent production evidence
 Evaluator unavailable    → disable forecast extension
 Validator market degraded→ restrict task classes / use deterministic verification
 Indexer unavailable      → continue signed receipt production locally
-Single compute backend down → fail over using qualified provider path
+Single compute backend down → preserve unresolved effects; qualify new work before failover
 ----
 
 Extension outageがAgent root identity、Economic Ledger、Survival Vault、checkpoint recoveryを破壊してはならない。
+
+=== 26.6 Transactional Execution Kernel
+
+権限判定、aggregate budget reservation、durable effect journalを一つのtrusted kernelへ集約する。Planner、router、PMC、Assurance scoreはproposalを提出するだけで、spend authorityを作らない。proposal受付とsettlement evidence受付は別の認証境界とする。Modelにdatabase、provider credential、root administrationを渡さない。
+
+[source,text]
+----
+Planner / Market / Assurance -> proposal
+  -> authenticated execution service
+     -> policy + aggregate reservation + journal (one transaction)
+     -> qualified adapter -> externally fenced sink
+     <- authenticated terminal evidence
+  -> encrypted receipt / minimized public projection
+----
+
+reference implementationは `implementation/runtime/oaen_runtime` に置く。SQLiteの `BEGIN IMMEDIATE` で全session共通の予約を直列化し、rollback journal (DELETE)とsynchronous EXTRAを用いる。単一host・local diskのreferenceであり、ネットワークfilesystemや分散quorumの代替にはしない。storage故障、悪意あるadministrator、古いbackupへの巻戻りは、このlibrary単独の耐障害性に含まれない。
+
+==== 26.6.1 Operation Identity and Uncertainty
+
+operation IDはroot内で一意であり、provider、payload、最大支出額へ不変にbindする。trusted adapterは保存済みrequest hashと送信payloadを照合し、同じoperation keyとepochをsinkへ伝える。providerを変更する場合は別のproposalとするが、未確定操作を迂回する代替proposalの自動作成を禁止する。
+
+[source,text]
+----
+PREPARED -> SUBMITTED -> CONFIRMED
+                    \-> UNKNOWN -> CONFIRMED / NOT_EXECUTED
+                     -> NOT_EXECUTED
+PREPARED -> CANCELLED
+----
+
+SUBMITTEDはnetwork callより先にcommitする。timeout、process crash、queryのnot-foundは未実行の証明にならない。SUBMITTED / UNKNOWNは最大支出額を予約したまま保持する。referenceは再dispatchを拒否するため、送信前crashでも自動再送せずreconciliationへ進む。これにより可用性を犠牲にする場合があるが、networkをまたぐexactly-onceを主張しない。
+
+CONFIRMED / NOT_EXECUTEDへ進める証拠は、provider、operation key、request hashへbindし、qualified adapterがfinalityまたは確定的な未実行を検証する。hashやreference文字列だけでは証拠の真実性を保証しない。NOT_EXECUTEDで解放するには、古いin-flight requestが後から実行されないcancel/fencing保証も必要である。同一terminal evidenceの再適用は無害とし、異なる確定結果は拒否する。
+
+==== 26.6.2 Budget and Time Semantics
+
+単位は浮動小数点でなく整数atomic unitsとする。referenceのprefunded envelopeは次の保存則を各transactionで保つ。
+
+[source,text]
+----
+initial_budget = available + reserved + spent + protected
+daily_exposure = finalized_actual_cost + unresolved_maximum_reservations
+----
+
+daily exposureはUTCの予約日ごとに全sessionを合算する。日付を跨いだPREPAREDはdispatchできず、cancelして新proposalを作る。送信済み操作は翌日もreservedを保持し、当初の予約日に帰属する。したがって日次capは予約日単位であり、任意のrolling 24時間、provider請求日、複数日全体の損失上限とは異なる。時計の逆行は整数秒精度でfail closedとする。
+
+protected reserveを実行予算へ流用しない。確定実費のみspentへ移し、差額をavailableへ返す。capsはreduce-only、pauseはstickyとし、pause中も既存操作のreconciliationを許す。runtime generationの取得はcompare-and-swapで行い、旧generationによる予約・送信・解放を拒否する。
+
+このenvelopeはearned revenueの認定や完全なEconomic Ledgerではない。入金、未確定売上、補助金、earned capital、eligible capitalの区別は既存のprovenance / settlement仕様へ従い、別途finalityと監査証拠を必要とする。referenceへtop-up、provenance変更、authority expansionの入口は設けない。
+
+==== 26.6.3 Receipt Privacy and Deployment Boundary
+
+private receiptは外部管理の256-bit keyとrandom 96-bit nonceを用いたAES-GCM envelopeへ暗号化する。schema、root、action、purpose、receipt ID、expiryをAADでbindし、contextを跨ぐ流用と改ざんを拒否する。公開commitmentはciphertextに対してのみ作り、低entropyのprivate payload hashを公開しない。kernelのrequest hashもprivate journal内に留める。
+
+disclosureはtrusted serviceがprincipal / purpose別に保持するfield policyで制限する。caller自身が許可fieldを指定して権限を作ることはできない。principal認証、key custody / rotation、nonce使用量管理、実際の削除、外部backupの保持制御はdeployment adapterの責務であり、local暗号テストだけでC11を完了にしない。公開contextにも個人情報を入れない。
+
+既存Rust harnessとPython simulationはモデルの検証、新runtimeはlocal durable behaviorの検証を担う。EVM Vaultの `globalDailyCap` は現実装ではsessionごとの制限であり、root全体のaggregate capやquorum governanceの証明ではない。外部資産へ進む前にadapter認証、sink fencing、root権限、threshold/timelock、永続storage運用を接続し、C4/C6/C7/C8/C9/C10/C11/C13/C15の必要証拠を満たす。
 
 == 27. Scalability
 
@@ -222,6 +278,8 @@ Loss_{session\ key}
 DailyCap + InFlightCommitments
 ++++
 
+この式は有限の評価期間と、既存in-flight liabilityを明示した設計目標である。複数日に渡り更新されるkeyの生涯損失を一日分のcapでboundしない。referenceの確実な全期間上限は、追加資金投入なしのinitial budgetからprotected reserveを除いた額である。
+
 === 29.5 Single-Provider Failure Survival
 
 任意の単一compute provider喪失で、
@@ -311,7 +369,7 @@ Emergency pathは通常変更と分離する。
 EMERGENCY_RESTRICT
   → authority / exposure reduction only
   → bounded lifetime
-  → automatic expiry or explicit ratification
+  → expiry enters restricted review; restoration requires normal approval
   → postmortem required
 ----
 

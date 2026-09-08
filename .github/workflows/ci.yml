@@ -45,6 +45,12 @@ jobs:
       - name: Test economic integrity simulation
         run: python3 -m unittest tests/test_economics.py
 
+      - name: Install receipt encryption dependency
+        run: python3 -m pip install -r implementation/runtime/requirements.txt
+
+      - name: Test durable execution kernel and encrypted receipts
+        run: python3 -m unittest tests.test_runtime_kernel tests.test_receipt_envelope
+
       - name: Regenerate economic evidence
         run: |
           python3 simulations/core-pilot/economics.py             > /tmp/economics-evidence.json

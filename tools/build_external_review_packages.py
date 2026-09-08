@@ -247,6 +247,7 @@ def c9_package_files() -> tuple[str, dict[str, bytes]]:
     }
     for prefix in ("chapters", "appendices", "schemas"):
         pinned_paths.update(git_paths(commit, prefix))
+    pinned_paths.update(target["reviewed_scope"]["scope_hashes"])
 
     files = {
         f"{root}/{path}": git_blob(commit, path)
