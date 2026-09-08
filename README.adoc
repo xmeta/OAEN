@@ -27,8 +27,6 @@ tools/
   validate.py
 ----
 
-== Validation
-
 == Executable Reference
 
 `implementation/runtime/README.md` documents the transactional execution kernel and encrypted receipt service primitives. Section 26.6 defines their authority boundary. Architectural decisions are recorded in `docs/decisions/`.

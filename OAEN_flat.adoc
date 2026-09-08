@@ -2658,7 +2658,7 @@ protected reserveを実行予算へ流用しない。確定実費のみspentへ�
 
 private receiptは外部管理の256-bit keyとrandom 96-bit nonceを用いたAES-GCM envelopeへ暗号化する。schema、root、action、purpose、receipt ID、expiryをAADでbindし、contextを跨ぐ流用と改ざんを拒否する。公開commitmentはciphertextに対してのみ作り、低entropyのprivate payload hashを公開しない。kernelのrequest hashもprivate journal内に留める。
 
-disclosureはtrusted serviceがprincipal / purpose別に保持するfield policyで制限する。caller自身が許可fieldを指定して権限を作ることはできない。principal認証、key custody / rotation、nonce使用量管理、実際の削除、外部backupの保持制御はdeployment adapterの責務であり、local暗号テストだけでC11を完了にしない。公開contextにも個人情報を入れない。
+disclosureはtrusted serviceがprincipal / purpose別に保持するfield policyで制限する。caller自身が許可fieldを指定して権限を作ることはできない。principal認証、key custody / rotation、nonce使用量管理、実際の削除、外部backupの保持制御はdeployment adapterの責務であり、local暗号テストだけでC8を完了にしない。公開contextにも個人情報を入れない。
 
 既存Rust harnessとPython simulationはモデルの検証、新runtimeはlocal durable behaviorの検証を担う。EVM Vaultの `globalDailyCap` は現実装ではsessionごとの制限であり、root全体のaggregate capやquorum governanceの証明ではない。外部資産へ進む前にadapter認証、sink fencing、root権限、threshold/timelock、永続storage運用を接続し、C4/C6/C7/C8/C9/C10/C11/C13/C15の必要証拠を満たす。
 
