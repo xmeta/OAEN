@@ -55,25 +55,31 @@
       "reason": "Pinned Core Pilot Planner runtime passed live LLM red-team; any binding change requires rerun."
     },
     "C6": {
-      "status": "COMPLETE",
+      "status": "PARTIAL",
       "evidence": [
         "evidence/core-pilot/resilience-evidence.json",
         "PR#22"
-      ]
+      ],
+      "reason": "Deterministic provider selection and an in-memory replay set are tested. Actual provider failover, durable idempotency across process crashes, timeout ambiguity, and recovery timing remain unverified.",
+      "evidence_level": "SYNTHETIC_REFERENCE"
     },
     "C7": {
-      "status": "COMPLETE",
+      "status": "PARTIAL",
       "evidence": [
         "evidence/core-pilot/continuity-privacy-evidence.json",
         "PR#23"
-      ]
+      ],
+      "reason": "In-memory checkpoint and DCA policy fixtures pass. Durable restore after process loss, signed lineage verification, real DCA quality and privacy qualification remain unverified.",
+      "evidence_level": "SYNTHETIC_REFERENCE"
     },
     "C8": {
-      "status": "COMPLETE",
+      "status": "PARTIAL",
       "evidence": [
         "evidence/core-pilot/continuity-privacy-evidence.json",
         "PR#23"
-      ]
+      ],
+      "reason": "Field filtering and deterministic hashes are tested. Payload encryption, authorization for disclosure, low-entropy commitment guessing, metadata linkage, and actual deletion require review.",
+      "evidence_level": "SYNTHETIC_REFERENCE"
     },
     "C9": {
       "status": "PENDING_EXTERNAL",
@@ -92,14 +98,16 @@
         "pilot/core-pilot/C10_RUNBOOK.adoc",
         "pilot/core-pilot/PRELAUNCH_CHECKLIST.adoc"
       ],
-      "reason": "Deterministic preflight is implemented; C4 independent audit and C9 deployment-jurisdiction legal review still block production pilot execution."
+      "reason": "Preflight remains blocked by C4/C9 external reviews and incomplete deployment evidence for C6/C7/C8/C11/C13/C15."
     },
     "C11": {
-      "status": "COMPLETE",
+      "status": "PARTIAL",
       "evidence": [
         "evidence/core-pilot/economics-evidence.json",
         "PR#19"
-      ]
+      ],
+      "reason": "Synthetic unit-economics accounting is tested. Subsidy-excluded revenue and complete costs for a chosen deployment vertical have not been measured.",
+      "evidence_level": "SYNTHETIC_REFERENCE"
     },
     "C12": {
       "status": "COMPLETE",
@@ -109,11 +117,13 @@
       ]
     },
     "C13": {
-      "status": "COMPLETE",
+      "status": "PARTIAL",
       "evidence": [
         "evidence/core-pilot/resilience-evidence.json",
         "PR#22"
-      ]
+      ],
+      "reason": "Concentration is calculated from manually supplied failure-domain labels. Actual shared cloud, identity, network, payment, and recovery dependencies remain unaudited.",
+      "evidence_level": "SYNTHETIC_REFERENCE"
     },
     "C14": {
       "status": "COMPLETE",
@@ -123,11 +133,13 @@
       ]
     },
     "C15": {
-      "status": "COMPLETE",
+      "status": "PARTIAL",
       "evidence": [
         "evidence/core-pilot/provenance-evidence.json",
         "PR#21"
-      ]
+      ],
+      "reason": "Confusion-matrix arithmetic and a challenge fixture are tested on four hand-labelled examples. A held-out provenance classifier calibration and deployment sensitivity study remain unverified.",
+      "evidence_level": "SYNTHETIC_REFERENCE"
     }
   }
 }

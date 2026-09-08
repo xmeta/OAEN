@@ -101,6 +101,9 @@ jobs:
       - name: Test Core Pilot gate validator
         run: python3 -m unittest tests/test_gate_validator.py
 
+      - name: Test readiness and review regression cases
+        run: python3 -m unittest discover -s tests -p test_review_regressions.py
+
       - name: Test external-review target manifests
         run: python3 -m unittest tests/test_external_review_targets.py
 

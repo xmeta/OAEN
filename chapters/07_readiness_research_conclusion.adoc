@@ -21,6 +21,25 @@ C14 governance state-machine / timelock / emergency-restriction test
 C15 provenance-classifier calibration / sensitivity / challenge drill
 ----
 
+=== 33.1.1 Evidence Strength and Completion Criteria
+
+Gateの完了は、そのGateが要求する種類の証拠に限定する。参照実装のunit test、synthetic simulation、deployment-bound integration test、独立reviewを区別し、テスト件数を本番readinessの割合へ読み替えない。
+
+* C1/C2/C3/C12/C14の参照テストは、固定した入力・policy・計算規則に対する検証であり、実環境全体の正しさを証明しない。
+* C5のlive Planner結果は、記録したmodel・prompt・policy・harness・攻撃集合の範囲に限定する。少数例で失敗がなかったことから、未知の攻撃への耐性を推定しない。
+* C6は実providerの障害注入、process restart、曖昧なtimeout、永続的な重複防止と復旧時間を測定する。memory上のprovider選択だけでは完了しない。
+* C7は永続checkpointからの復元、署名とlineage、実DCAのquality/privacy qualificationを検証する。署名有効性をbooleanで与えるfixtureは暗号検証の代替ではない。
+* C8は暗号化・disclosure認可・低entropy payloadへの推測攻撃・metadata linkage・削除を評価する。public field名の検査や決定的hashの存在だけでprivacyを主張しない。
+* C11はchosen verticalの補助金を除く収益と全経済コストを測定する。仮定した価格・需要から得た利益は観測結果と分ける。
+* C13は実deploymentの共有依存関係を確認する。手動で異なるfailure-domain名を与えることは独立性の証拠にならない。
+* C15は学習・調整から分離したlabel付き標本、標本抽出法、クラス別件数、誤分類率の不確実性、ESC感度を報告する。少数の手製fixtureは計算検査として扱う。
+
+C4/C9のcompletion recordは、固定したreview targetのcommit・対象ファイル集合・hashと現在の対象ファイルへ結び付ける。AsciiDoc rootのhashはinclude先の内容を保護しないため、章・付録・参照文献・schemaを含む文書集合を固定する。hashの一致はreviewerの資格・独立性・reportの真正性を証明しない。それらは独立した確認事項である。
+
+C10の起動前snapshotは、現在のGate台帳、全prerequisiteのstatusとevidence集合、各ファイルhashを再検証する。完了判定時はC10自身のstatus更新を許すが、prerequisite bindingの変更を許さない。snapshotの検証は本番実行命令ではない。
+
+研究実験は比較baseline、介入単位、task分布、期間、seed、失敗・欠測の扱い、主要評価項目、停止規則、費用を事前に固定する。H1--H16は仮説であり、参照実装の成功を仮説の実証結果として扱わない。統合の効果は、構成要素を一つずつ外した比較を含め、同一のauthority capと資源予算で評価する。
+
 === 33.2 Market Extension Gates
 
 [source,text]

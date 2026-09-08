@@ -29,11 +29,11 @@ class C10PreflightTests(unittest.TestCase):
             ).read_text(encoding="utf-8")
         )
 
-    def test_current_preflight_is_blocked_by_c4_and_c9(self):
+    def test_current_preflight_requires_external_and_deployment_evidence(self):
         data = preflight.build_preflight()
         self.assertEqual(data["status"], "BLOCKED")
         self.assertFalse(data["launch_allowed"])
-        self.assertEqual(data["blockers"], ["C4", "C9"])
+        self.assertEqual(data["blockers"], ["C4", "C6", "C7", "C8", "C9", "C11", "C13", "C15"])
         self.assertEqual(data["validator_errors"], [])
         self.assertFalse(data["production_action_executed"])
 

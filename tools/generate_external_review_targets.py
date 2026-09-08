@@ -103,10 +103,20 @@ def build_c4(commit: str) -> dict:
     }
 
 
+def c9_scope_paths(commit: str) -> list[str]:
+    paths = set(C9_SCOPE_REFS.values())
+    tree = git_output([
+        "ls-tree", "-r", "--name-only", commit, "--",
+        "chapters", "appendices", "schemas", "references.adoc",
+    ])
+    paths.update(tree.decode("utf-8").splitlines())
+    return sorted(paths)
+
+
 def build_c9(commit: str) -> dict:
     scope_hashes = {
         path: sha256_bytes(blob(commit, path))
-        for path in C9_SCOPE_REFS.values()
+        for path in c9_scope_paths(commit)
     }
     handoff_ref = "legal/core-pilot/LEGAL_REVIEW_HANDOFF.adoc"
 
@@ -149,6 +159,7 @@ def write_json(path: Path, data: dict) -> None:
     path.write_text(
         json.dumps(data, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
+        newline="\n",
     )
 
 
@@ -238,6 +249,14 @@ def validate_c9(data: dict) -> list[str]:
 
     scope = data.get("reviewed_scope", {})
     scope_hashes = scope.get("scope_hashes", {})
+    expected_paths = set(c9_scope_paths(commit))
+    if set(scope_hashes) != expected_paths:
+        errors.append("C9 scope hash set must cover the complete specification tree")
+    for ref in sorted(expected_paths - set(C9_SCOPE_REFS.values())):
+        expected_hash = scope_hashes.get(ref)
+        if expected_hash != sha256_bytes(blob(commit, ref)):
+            errors.append(f"C9 pinned scope hash mismatch: {ref}")
+
     for field, expected_ref in C9_SCOPE_REFS.items():
         ref = scope.get(field)
         if ref != expected_ref:

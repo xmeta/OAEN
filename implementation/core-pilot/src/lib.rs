@@ -27,7 +27,9 @@ impl CapitalInput {
 
         let haircut_bps = u64::from(self.risk_haircut_bps.min(BPS_DENOMINATOR as u16));
         let retained_bps = BPS_DENOMINATOR - haircut_bps;
-        let risk_adjusted = self.gross_amount.saturating_mul(retained_bps) / BPS_DENOMINATOR;
+        // Widen the intermediate product; the final value cannot exceed gross_amount.
+        let risk_adjusted = (u128::from(self.gross_amount) * u128::from(retained_bps)
+            / u128::from(BPS_DENOMINATOR)) as u64;
 
         risk_adjusted.saturating_sub(self.protected_liabilities)
     }

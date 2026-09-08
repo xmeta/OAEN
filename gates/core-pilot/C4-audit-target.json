@@ -10,7 +10,7 @@
     "test/OAENPolicyVault.t.sol": "cb0c786fcf8824bd172bd8f7826fa739d19ad409dddc74ac8f12ecacd03d400c",
     "test/OAENPolicyVaultReentrancy.t.sol": "89567748b357d1661ed56a603044a5f65f5049c0847e53812265802899b8b7de"
   },
-  "commit": "20702a4c0edbf42bb8d64f4b071749f10621a638",
+  "commit": "f621d1a08cb5fe6acf94caddde2b22bbaa45332c",
   "contract": "OAENPolicyVault",
   "contract_source": "contracts/evm/src/OAENPolicyVault.sol",
   "external_completion_record_template": "gates/core-pilot/C4-contract-audit.example.json",
