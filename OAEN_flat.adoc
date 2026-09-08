@@ -2638,6 +2638,8 @@ SUBMITTEDはnetwork callより先にcommitする。timeout、process crash、que
 
 CONFIRMED / NOT_EXECUTEDへ進める証拠は、provider、operation key、request hashへbindし、qualified adapterがfinalityまたは確定的な未実行を検証する。hashやreference文字列だけでは証拠の真実性を保証しない。NOT_EXECUTEDで解放するには、古いin-flight requestが後から実行されないcancel/fencing保証も必要である。同一terminal evidenceの再適用は無害とし、異なる確定結果は拒否する。
 
+共通 `Executor` は、予約と同じcanonical encodingでpayloadをimmutable bytesへ固定し、request hash一致を確認してからdispatchをcommitし、service所有のadapter registryへ渡す。送信後のexceptionや不正な応答では予約を保持する。復旧用 `reconcile` はprivate payloadを要求せず、operation key / hash / generationでread-only lookupを行い、submitを呼ばない。providerのnot-foundは依然として未確定である。外部sinkに対する認証・fencing・確定証拠の検証はqualified adapterに必要であり、共通wrapperだけで成立したとは扱わない。
+
 ==== 26.6.2 Budget and Time Semantics
 
 単位は浮動小数点でなく整数atomic unitsとする。referenceのprefunded envelopeは次の保存則を各transactionで保つ。

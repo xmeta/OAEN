@@ -49,7 +49,7 @@ jobs:
         run: python3 -m pip install -r implementation/runtime/requirements.txt
 
       - name: Test durable execution kernel and encrypted receipts
-        run: python3 -m unittest tests.test_runtime_kernel tests.test_receipt_envelope
+        run: python3 -m unittest tests.test_runtime_kernel tests.test_receipt_envelope tests.test_executor
 
       - name: Regenerate economic evidence
         run: |

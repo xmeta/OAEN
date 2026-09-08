@@ -79,6 +79,22 @@ class KernelTests(unittest.TestCase):
         with self.assertRaises(Rejected):
             self.prepare()
 
+    def test_none_generation_never_bypasses_fencing(self):
+        self.prepare("prepared")
+        self.prepare("submitted")
+        self.kernel.dispatch("submitted", self.generation)
+        calls = [
+            lambda: self.prepare("new", generation=None),
+            lambda: self.kernel.dispatch("prepared", None),
+            lambda: self.kernel.cancel("prepared", None),
+            lambda: self.kernel.unknown("submitted", None),
+            lambda: self.kernel.resolve("submitted", None, self.evidence("submitted")),
+            lambda: self.kernel.restrict(None, per_action=0, per_day=0, pause=True),
+        ]
+        for call in calls:
+            with self.subTest(call=call), self.assertRaises(Rejected):
+                call()
+
     def test_prepare_is_idempotent_without_second_reservation(self):
         first = self.prepare(payload={"b": 2, "a": 1})
         state = self.kernel.snapshot()

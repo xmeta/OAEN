@@ -20,6 +20,7 @@ import uuid
 
 MAX_INT = (1 << 63) - 1
 TERMINAL = {"CONFIRMED", "NOT_EXECUTED", "CANCELLED"}
+_CONTROL_TRANSACTION = object()
 
 
 class Rejected(ValueError):
@@ -63,13 +64,26 @@ def _json_value(data, depth=0):
         raise Rejected("INVALID_JSON_VALUE")
 
 
-def _digest(data):
+def _canonical_bytes(data):
     _json_value(data)
     try:
         encoded = json.dumps(data, sort_keys=True, separators=(",", ":"), allow_nan=False)
     except (TypeError, ValueError) as exc:
         raise Rejected("INVALID_JSON") from exc
-    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+    return encoded.encode("utf-8")
+
+
+def _digest(data):
+    return hashlib.sha256(_canonical_bytes(data)).hexdigest()
+
+
+def encode_request(provider, payload, amount):
+    """Immutable request bytes shared by reservation and trusted adapters."""
+    _text(provider, "PROVIDER")
+    _integer(amount, "AMOUNT", 1)
+    if type(payload) is not dict:
+        raise Rejected("INVALID_PAYLOAD")
+    return _canonical_bytes({"provider": provider, "amount": amount, "payload": payload})
 
 
 class Kernel:
@@ -155,12 +169,12 @@ class Kernel:
             db.close()
 
     @contextmanager
-    def _transaction(self, generation=None):
+    def _transaction(self, generation=_CONTROL_TRANSACTION):
         with self._connect() as db:
             db.execute("BEGIN IMMEDIATE")
             try:
                 policy = dict(db.execute("SELECT * FROM policy WHERE id=1").fetchone())
-                if generation is not None:
+                if generation is not _CONTROL_TRANSACTION:
                     _integer(generation, "GENERATION", 1)
                     if generation != policy["generation"]:
                         raise Rejected("STALE_GENERATION")
@@ -207,11 +221,7 @@ class Kernel:
 
     def prepare(self, operation_id, provider, payload, amount, generation):
         _text(operation_id, "OPERATION_ID")
-        _text(provider, "PROVIDER")
-        _integer(amount, "AMOUNT", 1)
-        if not isinstance(payload, dict):
-            raise Rejected("INVALID_PAYLOAD")
-        request_hash = _digest({"provider": provider, "amount": amount, "payload": payload})
+        request_hash = hashlib.sha256(encode_request(provider, payload, amount)).hexdigest()
         with self._transaction(generation) as (db, policy, now):
             old = db.execute("SELECT * FROM effects WHERE operation_id=?", (operation_id,)).fetchone()
             if old:
