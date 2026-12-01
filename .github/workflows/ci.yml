@@ -48,6 +48,9 @@ jobs:
       - name: Test task cohort report and example
         run: python3 -m unittest discover -s tests -p test_task_cohort.py
 
+      - name: Check catalog price comparison and sample delivery
+        run: python3 -m unittest discover -s tests -p test_catalog_prices.py
+
       - name: Install receipt encryption dependency
         run: python3 -m pip install -r implementation/runtime/requirements.txt
 
