@@ -1,4 +1,19 @@
-= OAEN Source Layout
+= Open Agent Economy Network (OAEN)
+
+OAENは、エージェントが顧客の仕事を完了し、その収益で次の仕事を続けられるかを検証するプロジェクトです。最初の業務として、商品掲載前の価格照合を試せます。
+
+== 商品カタログの価格を照合する
+
+承認済みの価格表と公開予定の全商品CSVをSKUで照合します。金額・通貨の違い、掲載漏れ、価格表にない商品を、元ファイルの行番号とともに表示します。Python 3の標準ライブラリでローカル実行できます。
+
+[source,bash]
+----
+python tools/catalog_prices.py pilot/catalog-prices/approved.csv pilot/catalog-prices/candidate.csv
+----
+
+サンプルでは、1,200円の商品が120円に変わった行、通貨がJPYからUSDに変わった行、掲載漏れ1件、追加商品1件を報告し、終了コード1を返します。自分のCSVでの実行方法、結果の読み方、有料試行に進む判断基準は link:pilot/catalog-prices/README.adoc[価格照合の利用・検証ガイド] にあります。
+
+== Research Specification
 
 `OAEN.adoc` is the canonical AsciiDoc root. It uses `include::` directives to assemble the research architecture specification.
 
