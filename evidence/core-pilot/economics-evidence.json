@@ -1,6 +1,7 @@
 {
   "policy": {
     "overall_rule": "economic_sustainability AND user_welfare AND market_integrity",
+    "undefined_ratio": "null for nonpositive denominators. A required undefined ratio prevents a pass.",
     "vev_excludes": [
       "subsidy_inflow",
       "circular_internal_revenue"
@@ -28,6 +29,29 @@
         "pass": true,
         "refund_failure_rate": 0.03,
         "task_utility": 0.82
+      }
+    },
+    {
+      "activity": {
+        "finalized_revenue": 1000,
+        "gross_activity_volume": 1000
+      },
+      "economic_sustainability": {
+        "external_revenue_ratio": 1.0,
+        "pass": true,
+        "subsidy_dependency_ratio": 0.0,
+        "verified_external_value": 400
+      },
+      "market_integrity": {
+        "circular_commerce_ratio": 0.0,
+        "pass": true
+      },
+      "overall_pass": false,
+      "scenario": "profitable-poor-service",
+      "user_welfare": {
+        "pass": false,
+        "refund_failure_rate": 0.18,
+        "task_utility": 0.4
       }
     },
     {
@@ -77,5 +101,5 @@
       }
     }
   ],
-  "schema": "oaen-core-economics-evidence/1"
+  "schema": "oaen-core-economics-evidence/2"
 }

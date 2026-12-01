@@ -1,4 +1,5 @@
 import importlib.util
+from dataclasses import replace
 from pathlib import Path
 import sys
 import unittest
@@ -48,6 +49,29 @@ class EconomicsGateTests(unittest.TestCase):
             closed["market_integrity"]["circular_commerce_ratio"],
             0.90,
         )
+
+    def test_no_finalized_sales_cannot_pass_market_integrity(self):
+        baseline = next(iter(economics.scenarios()))
+        for subsidy in (0, 100):
+            with self.subTest(subsidy=subsidy):
+                report = economics.evaluate(replace(
+                    baseline, external_customer_revenue=0, subsidy_inflow=subsidy,
+                ))
+                sustainability = report["economic_sustainability"]
+                self.assertIsNone(sustainability["external_revenue_ratio"])
+                self.assertEqual(sustainability["subsidy_dependency_ratio"], 1 if subsidy else None)
+                self.assertIsNone(report["market_integrity"]["circular_commerce_ratio"])
+                self.assertFalse(report["market_integrity"]["pass"])
+                self.assertFalse(report["overall_pass"])
+
+    def test_poor_service_alone_blocks_profitable_activity(self):
+        reports = self.reports()
+        baseline = reports["external-demand-baseline"]
+        poor = reports["profitable-poor-service"]
+        for field in ("activity", "economic_sustainability", "market_integrity"):
+            self.assertEqual(poor[field], baseline[field])
+        self.assertFalse(poor["user_welfare"]["pass"])
+        self.assertFalse(poor["overall_pass"])
 
     def test_subsidy_farming_fails_despite_higher_activity(self):
         reports = self.reports()

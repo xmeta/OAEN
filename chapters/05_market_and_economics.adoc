@@ -228,7 +228,7 @@ ExternalRevenueRatio_t
 {TotalFinalizedAgentRevenue_t}
 ++++
 
-とする。分母が小さいbootstrap期間は値を単独で判定せず、absolute external inflowと併記する。
+とする。分母が小さいbootstrap期間は値を単独で判定せず、absolute external inflowと併記する。分母がゼロの比率は未定義として記録する。例えば確定売上がゼロの期間は循環取引率を算定できず、この比率によるMarket Integrityの合格判定は保留する。必要な指標が欠けた期間にはGREENを付けない。
 
 Circular Commerce Ratioが上昇し、VEVまたはUser Welfareが悪化している場合は、GMV増加をsuccess signalとして扱わない。subsidy expansion、peer bonus拡張、permissionless market expansionを自動またはgovernance policyでfreezeできる。
 

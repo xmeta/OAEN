@@ -834,13 +834,15 @@ routing用:
 PMC^{route}_t = \max(0,L_t)
 ++++
 
-ただしIdentification stateがIDENTIFIEDまたはpolicyで許可されたPARTIALLY_IDENTIFIEDであることを前提とする。
+部分識別を許す場合、許容する仮定と利用目的をIdentification Contractで事前に固定する。この場合の stem:[L_t,U_t] は、識別集合の下端・上端を同時かつ全観測時点で覆う外側信頼区間の端点とする。停止判定にもこの区間の全幅を用いる。標本を増やしても、識別集合自体の幅は残り得る。
 
 停止条件例:
 
 [source,text]
 ----
-if identification_state not in {IDENTIFIED, PARTIALLY_IDENTIFIED}:
+if identification_state == PARTIALLY_IDENTIFIED and not policy_allows_partial:
+    abstain from causal routing privilege
+elif identification_state not in {IDENTIFIED, PARTIALLY_IDENTIFIED}:
     abstain from causal routing privilege
 elif t >= t_min and width(CS_t) <= epsilon_domain:
     stop as PRECISE
@@ -864,7 +866,7 @@ selection_propensity
 outcome_timestamp
 ----
 
-を記録する。
+を記録する。評価時には、選択時点の履歴・候補集合・適用済み制約に条件付けた全候補の選択確率を再構成できるようにする。必要なpolicy状態を認可された監査環境で再現するか、確率分布を保存してreceiptに結び付ける。選択されたactionの確率だけから未選択候補のsupportは判定できない。
 
 Historical OPEの標準pipelineは次である。
 
@@ -895,7 +897,7 @@ IPS / Doubly Robustは基礎estimatorとして利用できる [R32]。adaptive l
 
 [IMPORTANT]
 ====
-Target policyがlogging policyのsupport外にあるactionへ十分な確率を置く場合、外挿で埋めず INSUFFICIENT_SUPPORT を返す。Doubly Robust estimatorであってもsupport failureを消去できない。
+元のtarget policyの価値を点識別するには、評価対象のcontext・履歴上で、targetが正の確率を割り当てる全actionにlogging policyも正の確率を割り当てる必要がある [R36]。対象分布で正の確率を持つ領域に違反があれば、元のtargetについては INSUFFICIENT_SUPPORT を返す。例えばloggerが常にAを選び、targetがAに99%、Bに1%を配分する場合、Aの記録をいくつ集めてもBの平均outcomeは決まらない。重みが一定でESSが標本数に等しくても同じである。評価対象をAだけに限定する場合は別のtarget policyとして記録する。
 ====
 
 OAENでのmulti-agent interference、adaptive adversary、service driftは追加仮定を必要とする。保証を引用元から自動継承したとは扱わず、Identification Contractとdeployment-specific diagnosticsへ明示する。
@@ -1132,7 +1134,7 @@ Skill_B(p,y;p_0)
 S_B(p,y)-S_B(p_0,y)
 ++++
 
-baseline termはEvaluator報告 stem:[p] に依存しないため、Brier scoreのstrict proprietyを壊さない。
+Evaluatorの情報に基づく事象確率を stem:[q] とすると、上式の期待値は stem:[(p_0-q)^2-(p-q)^2] である。基準値と正の報酬倍率を予測前に固定し、正負両方の差額を満額決済する場合、期待金額を最大にする申告は stem:[p=q] となる [R21]。基準値をそのまま申告したときの差額は、どちらのoutcomeでもゼロになる。
 
 skill rangeは stem:[[-1,1]] に収まる。
 
@@ -1149,7 +1151,7 @@ Settlement_e
 Skill_B(p_e,y;p_0)
 ++++
 
-負のskillはcollateralから差し引ける。
+負のskillはcollateralから差し引き、正のskillは契約時に確保した予算から支払う。未決済の別契約に同じ資金を重複して割り当てない。損失をゼロで打ち切ったり、予算不足で利益を按分したりすると、上記の期待報酬式が変わる。
 
 十分条件の一例:
 
@@ -1159,6 +1161,8 @@ ScoringCollateral_e \ge \lambda_e
 ++++
 
 これにより最大negative skillをcoverする。
+
+有効なoutcomeの確定後にEvaluatorが不利な予測だけを非開示にできると、期待報酬式は成立しない。上記の担保条件を用いる契約例では、reveal期限を事前に固定し、期限内にcommitmentと一致する予測を提示できなければ stem:[-\lambda_e] で決済する。これはどの有効な申告の決済額も超えない。独立holdout自体の欠測には、予測開示前に確定する別の無効化規則を適用する。
 
 `Scoring Collateral`は`Fraud Bond`と別物である。
 
@@ -1192,9 +1196,11 @@ Core launchではEvaluator Information Bondを必須にしない。
 
 [source,text]
 ----
-forecast commitment
+public baseline and positive settlement multiplier locked
     ↓
-baseline locked
+scoring collateral and payout budget reserved
+    ↓
+forecast commitment
     ↓
 independent holdout assignment
     ↓
@@ -2392,7 +2398,7 @@ ExternalRevenueRatio_t
 {TotalFinalizedAgentRevenue_t}
 ++++
 
-とする。分母が小さいbootstrap期間は値を単独で判定せず、absolute external inflowと併記する。
+とする。分母が小さいbootstrap期間は値を単独で判定せず、absolute external inflowと併記する。分母がゼロの比率は未定義として記録する。例えば確定売上がゼロの期間は循環取引率を算定できず、この比率によるMarket Integrityの合格判定は保留する。必要な指標が欠けた期間にはGREENを付けない。
 
 Circular Commerce Ratioが上昇し、VEVまたはUser Welfareが悪化している場合は、GMV増加をsuccess signalとして扱わない。subsidy expansion、peer bonus拡張、permissionless market expansionを自動またはgovernance policyでfreezeできる。
 
@@ -3692,6 +3698,10 @@ Root security / recoverability
 GREEN
   Sustainability viable, User Welfare acceptable, Market Integrity acceptable
 
+UNASSESSED
+  insufficient observations to assess all three dimensions
+  → withhold expansion until the required measurements are available
+
 YELLOW
   one or more risk metrics exceed warning threshold
   → no privilege expansion, increase verification / diversification
@@ -3704,6 +3714,8 @@ RED
   root governance compromise, settlement integrity failure, unrecoverable state risk
   → SAFE_HALT / protected recovery procedure
 ----
+
+UNASSESSEDは、観測不足で判定が残る場合に用いる。すでにYELLOW、ORANGE、REDの条件を観測した場合は該当する最も重大な状態と対応を優先する。
 
 
 == References
