@@ -137,6 +137,15 @@ jobs:
       - name: Validate Core Pilot gate state
         run: python3 tools/validate_core_gates.py
 
+  offline-catalog-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test the downloaded HTML offline in Chrome
+        run: |
+          python3 -m pip install playwright==1.58.0
+          OAEN_TEST_BROWSER="$(command -v google-chrome)" python3 pilot/catalog-prices/browser_test.py
+
   evm-contract-precheck:
     runs-on: ubuntu-latest
     steps:
