@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>商品価格の照合 | OAEN</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f3;color:#192d28;font:16px/1.6 "Source Sans 3",system-ui,sans-serif}
+main{max-width:960px;margin:auto;padding:6vh 20px}h1{font-size:clamp(28px,5vw,46px);margin-bottom:8px}
+section{background:white;border:1px solid #cad4cc;border-radius:10px;padding:22px;margin:18px 0}
+label{font-weight:650;display:block}input{display:block;margin-top:10px;max-width:100%}
+.inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:22px}
+button{background:#165947;color:white;padding:10px 22px;border:0;border-radius:6px;font:inherit;cursor:pointer}
+button:disabled{opacity:.5}table{border-collapse:collapse;width:100%;text-align:left}td,th{padding:9px;border-bottom:1px solid #ddd}#results{overflow:auto}
+</style>
+<main>
+<h1>商品価格の照合</h1>
+<p>承認済み価格表と公開予定の商品一覧を比較します。ファイルは端末内で処理します。</p>
+<section class="inputs">
+<label>承認済み価格表<input id="approved" type="file" accept=".csv,text/csv"></label>
+<label>公開予定の商品一覧<input id="candidate" type="file" accept=".csv,text/csv"></label>
+</section>
+<p>UTF-8のCSVを使用してください。必要な見出しは <code>sku,price,currency</code> です。両方とも同じ販売先の全商品一覧を選んでください。</p>
+<button id="run" disabled>価格を照合する</button>
+<p id="status" role="status"></p><div id="results"></div>
+</main>
+<script>
+"use strict";
+function catalog(text) {
+  const items = new Map();
+  let header, indexes, row = [], field = "", quoted = false, closed = false, line = 1;
+  function endRow() {
+    row.push(field);
+    if (!header) {
+      header = row;
+      indexes = ["sku","price","currency"].map(key => {
+        const i = header.indexOf(key);
+        if (i < 0 || i !== header.lastIndexOf(key)) throw Error("見出し " + key + " は1列必要です");
+        return i;
+      });
+    } else {
+      if (row.length !== header.length) throw Error(line + "行目の列数が違います");
+      const [sku, price, currency] = indexes.map(i => row[i]);
+      if (!sku || sku.trim() !== sku || /[\p{C}\p{Zl}\p{Zp}]/u.test(sku) || items.has(sku))
+        throw Error(line + "行目の商品コードが空欄・重複、または無効です");
+      if (!/^[0-9]+(?:\.[0-9]+)?$/.test(price) || !/^[A-Z]{3}$/.test(currency))
+        throw Error(line + "行目の価格または通貨の形式を確認してください");
+      items.set(sku, {price, currency, line});
+    }
+    row = []; field = ""; closed = false;
+  }
+  text = text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"' && text[i+1] === '"') { field += '"'; i++; }
+      else if (c === '"') { quoted = false; closed = true; }
+      else { field += c; if (c === "\n") line++; }
+    } else if (c === ",") {
+      row.push(field); field = ""; closed = false;
+    } else if (c === "\n") {
+      if (!header || row.length || field || closed) endRow();
+      line++;
+    } else if (c === '"' && !field && !closed) quoted = true;
+    else if (closed) throw Error(line + "行目の引用符の後に余分な文字があります");
+    else field += c;
+  }
+  if (quoted) throw Error(line + "行目までに引用符が閉じていません");
+  if (row.length || field || closed) endRow();
+  if (!header) throw Error("見出しがありません");
+  return items;
+}
+function amount(value) {
+  const [whole, fraction = ""] = value.split(".");
+  return whole.replace(/^0+(?=\d)/, "") + "." + fraction.replace(/0+$/, "");
+}
+function differences(a,b) {
+  if (!a.size) throw Error("承認済み価格表に商品がありません");
+  const rows = [];
+  for (const sku of new Set([...a.keys(), ...b.keys()])) {
+    const old = a.get(sku), next = b.get(sku), reasons = [];
+    if (!old) reasons.push("予定外の商品");
+    else if (!next) reasons.push("掲載漏れ");
+    else {
+      if (amount(old.price) !== amount(next.price)) reasons.push("価格");
+      if (old.currency !== next.currency) reasons.push("通貨");
+    }
+    if (reasons.length) rows.push([sku, reasons.join("・"), old, next]);
+  }
+  return rows;
+}
+const byId = id => document.getElementById(id);
+const a = byId("approved"), b = byId("candidate"), run = byId("run");
+const statusText = byId("status"), results = byId("results");
+function reset() {
+  results.replaceChildren(); statusText.textContent = "";
+  run.disabled = !a.files.length || !b.files.length;
+}
+a.onchange = b.onchange = reset;
+async function read(file) {
+  try { return catalog(new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer())); }
+  catch (error) { throw Error(file.name + " — " + error.message); }
+}
+run.onclick = async () => {
+  reset(); run.disabled = a.disabled = b.disabled = true;
+  try {
+    const [approved,candidate] = await Promise.all([read(a.files[0]),read(b.files[0])]);
+    const rows = differences(approved,candidate);
+    statusText.textContent = "承認済み " + approved.size + "件 ／ 公開予定 " + candidate.size + "件 ／ 要確認 " + rows.length + "件";
+    if (rows.length) {
+      const table = document.createElement("table");
+      const head = table.createTHead().insertRow();
+      for (const label of ["SKU","確認項目","承認済み","公開予定"]) {
+        const th = document.createElement("th"); th.textContent = label; head.append(th);
+      }
+      const body = table.createTBody();
+      const show = item => item ? item.price + " " + item.currency + "（" + item.line + "行目）" : "該当なし";
+      for (const [sku,reason,old,next] of rows) {
+        const tr = body.insertRow();
+        for (const cell of [sku,reason,show(old),show(next)]) tr.insertCell().textContent = cell;
+      }
+      results.append(table);
+    }
+  } catch (error) { statusText.textContent = error.message; }
+  finally { run.disabled = a.disabled = b.disabled = false; }
+};
+</script>
+</html>
