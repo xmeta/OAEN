@@ -742,13 +742,15 @@ routing用:
 PMC^{route}_t = \max(0,L_t)
 ++++
 
-ただしIdentification stateがIDENTIFIEDまたはpolicyで許可されたPARTIALLY_IDENTIFIEDであることを前提とする。
+部分識別を許す場合、許容する仮定と利用目的をIdentification Contractで事前に固定する。この場合の stem:[L_t,U_t] は、識別集合の下端・上端を同時かつ全観測時点で覆う外側信頼区間の端点とする。停止判定にもこの区間の全幅を用いる。標本を増やしても、識別集合自体の幅は残り得る。
 
 停止条件例:
 
 [source,text]
 ----
-if identification_state not in {IDENTIFIED, PARTIALLY_IDENTIFIED}:
+if identification_state == PARTIALLY_IDENTIFIED and not policy_allows_partial:
+    abstain from causal routing privilege
+elif identification_state not in {IDENTIFIED, PARTIALLY_IDENTIFIED}:
     abstain from causal routing privilege
 elif t >= t_min and width(CS_t) <= epsilon_domain:
     stop as PRECISE
@@ -772,7 +774,7 @@ selection_propensity
 outcome_timestamp
 ----
 
-を記録する。
+を記録する。評価時には、選択時点の履歴・候補集合・適用済み制約に条件付けた全候補の選択確率を再構成できるようにする。必要なpolicy状態を認可された監査環境で再現するか、確率分布を保存してreceiptに結び付ける。選択されたactionの確率だけから未選択候補のsupportは判定できない。
 
 Historical OPEの標準pipelineは次である。
 
@@ -803,7 +805,7 @@ IPS / Doubly Robustは基礎estimatorとして利用できる [R32]。adaptive l
 
 [IMPORTANT]
 ====
-Target policyがlogging policyのsupport外にあるactionへ十分な確率を置く場合、外挿で埋めず INSUFFICIENT_SUPPORT を返す。Doubly Robust estimatorであってもsupport failureを消去できない。
+元のtarget policyの価値を点識別するには、評価対象のcontext・履歴上で、targetが正の確率を割り当てる全actionにlogging policyも正の確率を割り当てる必要がある [R36]。対象分布で正の確率を持つ領域に違反があれば、元のtargetについては INSUFFICIENT_SUPPORT を返す。例えばloggerが常にAを選び、targetがAに99%、Bに1%を配分する場合、Aの記録をいくつ集めてもBの平均outcomeは決まらない。重みが一定でESSが標本数に等しくても同じである。評価対象をAだけに限定する場合は別のtarget policyとして記録する。
 ====
 
 OAENでのmulti-agent interference、adaptive adversary、service driftは追加仮定を必要とする。保証を引用元から自動継承したとは扱わず、Identification Contractとdeployment-specific diagnosticsへ明示する。

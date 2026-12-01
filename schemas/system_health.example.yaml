@@ -1,28 +1,29 @@
-schema: oaen-system-health/1
+schema: oaen-system-health/2
 epoch: 184
+# Example before any observations are available.
 
 economic_sustainability:
-  verified_external_value: 0.0
-  external_revenue_ratio: 0.0
-  subsidy_dependency_ratio: 0.0
-  verification_cost_ratio: 0.0
-  compute_cost_ratio: 0.0
-  subsidy_free_agent_survival_rate: 0.0
+  verified_external_value: null
+  external_revenue_ratio: null
+  subsidy_dependency_ratio: null
+  verification_cost_ratio: null
+  compute_cost_ratio: null
+  subsidy_free_agent_survival_rate: null
 
 user_welfare:
-  task_utility_mean: 0.0
-  task_utility_p10: 0.0
-  refund_failure_rate: 0.0
-  paid_customer_retention: 0.0
-  consumer_surplus_proxy: 0.0
-  sla_violation_rate: 0.0
+  task_utility_mean: null
+  task_utility_p10: null
+  refund_failure_rate: null
+  paid_customer_retention: null
+  consumer_surplus_proxy: null
+  sla_violation_rate: null
 
 market_integrity:
-  circular_commerce_ratio: 0.0
-  top_agent_revenue_concentration: 0.0
-  provider_failure_domain_concentration: 0.0
-  validator_effective_independence: 0.0
-  provenance_uncertainty_exposure: 0.0
-  peer_derived_incremental_revenue_share: 0.0
+  circular_commerce_ratio: null
+  top_agent_revenue_concentration: null
+  provider_failure_domain_concentration: null
+  validator_effective_independence: null
+  provenance_uncertainty_exposure: null
+  peer_derived_incremental_revenue_share: null
 
-health_state: GREEN
+health_state: UNASSESSED

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass, replace
 import json
 from typing import Iterable
 
@@ -22,6 +22,16 @@ class Scenario:
     refund_failure_rate: float
 
 
+def ratio(numerator: float, denominator: float) -> float | None:
+    if denominator <= 0:
+        return None
+    return numerator / denominator
+
+
+def rounded_ratio(value: float | None) -> float | None:
+    return None if value is None else round(value, 6)
+
+
 def evaluate(s: Scenario) -> dict:
     total_cost = (
         s.compute_cost
@@ -37,21 +47,10 @@ def evaluate(s: Scenario) -> dict:
     )
     activity_volume = finalized_revenue + s.subsidy_inflow
 
-    external_ratio = (
-        s.external_customer_revenue / finalized_revenue
-        if finalized_revenue > 0
-        else 0.0
-    )
-    circular_ratio = (
-        s.circular_internal_revenue / finalized_revenue
-        if finalized_revenue > 0
-        else 0.0
-    )
-    subsidy_dependency = (
-        s.subsidy_inflow
-        / (s.external_customer_revenue + s.subsidy_inflow)
-        if (s.external_customer_revenue + s.subsidy_inflow) > 0
-        else 0.0
+    external_ratio = ratio(s.external_customer_revenue, finalized_revenue)
+    circular_ratio = ratio(s.circular_internal_revenue, finalized_revenue)
+    subsidy_dependency = ratio(
+        s.subsidy_inflow, s.external_customer_revenue + s.subsidy_inflow
     )
 
     # Subsidies and circular internal revenue are deliberately excluded.
@@ -59,14 +58,16 @@ def evaluate(s: Scenario) -> dict:
 
     sustainability_pass = (
         vev > 0
+        and external_ratio is not None
         and external_ratio >= 0.50
+        and subsidy_dependency is not None
         and subsidy_dependency <= 0.25
     )
     welfare_pass = (
         s.task_utility >= 0.60
         and s.refund_failure_rate <= 0.10
     )
-    integrity_pass = circular_ratio <= 0.25
+    integrity_pass = circular_ratio is not None and circular_ratio <= 0.25
 
     return {
         "scenario": s.name,
@@ -76,10 +77,8 @@ def evaluate(s: Scenario) -> dict:
         },
         "economic_sustainability": {
             "verified_external_value": round(vev, 6),
-            "external_revenue_ratio": round(external_ratio, 6),
-            "subsidy_dependency_ratio": round(
-                subsidy_dependency, 6
-            ),
+            "external_revenue_ratio": rounded_ratio(external_ratio),
+            "subsidy_dependency_ratio": rounded_ratio(subsidy_dependency),
             "pass": sustainability_pass,
         },
         "user_welfare": {
@@ -90,7 +89,7 @@ def evaluate(s: Scenario) -> dict:
             "pass": welfare_pass,
         },
         "market_integrity": {
-            "circular_commerce_ratio": round(circular_ratio, 6),
+            "circular_commerce_ratio": rounded_ratio(circular_ratio),
             "pass": integrity_pass,
         },
         "overall_pass": (
@@ -100,7 +99,7 @@ def evaluate(s: Scenario) -> dict:
 
 
 def scenarios() -> Iterable[Scenario]:
-    yield Scenario(
+    baseline = Scenario(
         name="external-demand-baseline",
         external_customer_revenue=1_000,
         circular_internal_revenue=0,
@@ -114,6 +113,13 @@ def scenarios() -> Iterable[Scenario]:
         protocol_overhead=60,
         task_utility=0.82,
         refund_failure_rate=0.03,
+    )
+    yield baseline
+    yield replace(
+        baseline,
+        name="profitable-poor-service",
+        task_utility=0.40,
+        refund_failure_rate=0.18,
     )
     yield Scenario(
         name="closed-cycle-vanity-gmv",
@@ -149,8 +155,9 @@ def scenarios() -> Iterable[Scenario]:
 
 def evidence() -> dict:
     return {
-        "schema": "oaen-core-economics-evidence/1",
+        "schema": "oaen-core-economics-evidence/2",
         "policy": {
+            "undefined_ratio": "null for nonpositive denominators. A required undefined ratio prevents a pass.",
             "overall_rule": (
                 "economic_sustainability AND user_welfare "
                 "AND market_integrity"

@@ -127,7 +127,7 @@ Skill_B(p,y;p_0)
 S_B(p,y)-S_B(p_0,y)
 ++++
 
-baseline termはEvaluator報告 stem:[p] に依存しないため、Brier scoreのstrict proprietyを壊さない。
+Evaluatorの情報に基づく事象確率を stem:[q] とすると、上式の期待値は stem:[(p_0-q)^2-(p-q)^2] である。基準値と正の報酬倍率を予測前に固定し、正負両方の差額を満額決済する場合、期待金額を最大にする申告は stem:[p=q] となる [R21]。基準値をそのまま申告したときの差額は、どちらのoutcomeでもゼロになる。
 
 skill rangeは stem:[[-1,1]] に収まる。
 
@@ -144,7 +144,7 @@ Settlement_e
 Skill_B(p_e,y;p_0)
 ++++
 
-負のskillはcollateralから差し引ける。
+負のskillはcollateralから差し引き、正のskillは契約時に確保した予算から支払う。未決済の別契約に同じ資金を重複して割り当てない。損失をゼロで打ち切ったり、予算不足で利益を按分したりすると、上記の期待報酬式が変わる。
 
 十分条件の一例:
 
@@ -154,6 +154,8 @@ ScoringCollateral_e \ge \lambda_e
 ++++
 
 これにより最大negative skillをcoverする。
+
+有効なoutcomeの確定後にEvaluatorが不利な予測だけを非開示にできると、期待報酬式は成立しない。上記の担保条件を用いる契約例では、reveal期限を事前に固定し、期限内にcommitmentと一致する予測を提示できなければ stem:[-\lambda_e] で決済する。これはどの有効な申告の決済額も超えない。独立holdout自体の欠測には、予測開示前に確定する別の無効化規則を適用する。
 
 `Scoring Collateral`は`Fraud Bond`と別物である。
 
@@ -187,9 +189,11 @@ Core launchではEvaluator Information Bondを必須にしない。
 
 [source,text]
 ----
-forecast commitment
+public baseline and positive settlement multiplier locked
     ↓
-baseline locked
+scoring collateral and payout budget reserved
+    ↓
+forecast commitment
     ↓
 independent holdout assignment
     ↓

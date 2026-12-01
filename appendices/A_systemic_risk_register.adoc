@@ -143,6 +143,10 @@ Root security / recoverability
 GREEN
   Sustainability viable, User Welfare acceptable, Market Integrity acceptable
 
+UNASSESSED
+  insufficient observations to assess all three dimensions
+  → withhold expansion until the required measurements are available
+
 YELLOW
   one or more risk metrics exceed warning threshold
   → no privilege expansion, increase verification / diversification
@@ -155,3 +159,5 @@ RED
   root governance compromise, settlement integrity failure, unrecoverable state risk
   → SAFE_HALT / protected recovery procedure
 ----
+
+UNASSESSEDは、観測不足で判定が残る場合に用いる。すでにYELLOW、ORANGE、REDの条件を観測した場合は該当する最も重大な状態と対応を優先する。

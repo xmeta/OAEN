@@ -1,5 +1,5 @@
 {
-  "architecture_commit": "5336c4c41a8962ace4076a5057248f376f3884bf",
+  "architecture_commit": "f933ed8c5bbff84d9d649aeb69fbe06beb9f7b6a",
   "completion_record_template": "gates/core-pilot/C9-legal-review.example.json",
   "external_facts_required": [
     "jurisdiction",
@@ -25,13 +25,13 @@
     "payment_flow_ref": "chapters/03_survival_and_continuity.adoc",
     "scope_hashes": {
       "OAEN.adoc": "a96bcf16685375e979dc9d4b463255c2b19c45d9117be1a0251ae05e06691cc9",
-      "appendices/A_systemic_risk_register.adoc": "10ec5ef138c633d3c7296baa63db928bc2523c1cc83ae99448e8ed717cb66cf3",
+      "appendices/A_systemic_risk_register.adoc": "eaa085710d619ae1341747eea5d00c5159b165e47b325236f66793d05c29bfba",
       "chapters/00_abstract.adoc": "41b37d8facf7e635b8266b15451e50eba531c9b1745bc9eec32684c9cf28ddc2",
-      "chapters/01_foundations_and_pmc.adoc": "3b43010432c6fa5633ad235cb3b58090c0dbe3441710c80ea9e6ca3a9a20283e",
-      "chapters/02_assurance_routing_receipts.adoc": "0b1ea470b0f19bec4c88823c64602cd0380b252e09f588f7dc534d653f4d6b2c",
+      "chapters/01_foundations_and_pmc.adoc": "2f154fe5ed59f6732f816a712a29f462833035ed65a6ae801bdd914f3acd69d6",
+      "chapters/02_assurance_routing_receipts.adoc": "a22d502855341e8d4c6ddc70e783ec00ff7f1634e287a6499955b71a040a9df6",
       "chapters/03_survival_and_continuity.adoc": "41e0aeb8313560cfbfa691bbc5ab57853639ea658bd2ccacc60b1a69223f655f",
       "chapters/04_compute_state_security.adoc": "a02dede84b0dfb59a857d7a8a532098669adca2347e9838fbadee407aba2649d",
-      "chapters/05_market_and_economics.adoc": "c8250bb8ec1399f6caa73cad82ae4eac6c5e8746223b67aa417d33d844089b8e",
+      "chapters/05_market_and_economics.adoc": "b4c008788c3ca098b337d892a95680b2952d58af3f9579b5ece29c45f54925bf",
       "chapters/06_protocol_operations.adoc": "32c7ae4076c9a41b55842b9ea37c9bfcb9f477492727cf7998422408aa9efad7",
       "chapters/07_readiness_research_conclusion.adoc": "114b30aaa9a140194e2d7be6fed7841419a85b1e3bbf6906a8810a2847ebf9f7",
       "docs/decisions/001-transactional-execution-kernel.md": "1f8ed2ea153ff9750251ea098217ebdd1f1fd515b8e57162759cb01b9b7992b3",
@@ -47,7 +47,7 @@
       "references.adoc": "a181a9e3e1c7fc9b3eedeb3985430bf256d81b4c4459e9d54a0d1373837c3f72",
       "schemas/capital_provenance.example.yaml": "4be70dea39a419ae26c5de4e86dc1f6e21b1865b83c90f734e3fd2e4392e742a",
       "schemas/governance_parameter_classes.example.yaml": "1f97a5bb6eaefc1451ff1d2d9f7cf00a099f34c76139d8ff2b9257f2941f9667",
-      "schemas/system_health.example.yaml": "f0a5f550b41c7a01f92aad6560821da24693eca8cd38049726439b5e4a881176"
+      "schemas/system_health.example.yaml": "c2efbb5bb73c7a2e88890133e341cf0263c2ac7b4c2d12dbaa0bc91d0a271a02"
     },
     "service_scope_ref": "OAEN.adoc"
   },
