@@ -40,6 +40,25 @@ cargo test --manifest-path implementation/core-pilot/Cargo.toml
 
 These local references do not establish external audit, legal clearance, deployed provider fencing, or production readiness. `gates/core-pilot/status.json` remains the gate registry.
 
+== Measure a Pilot Task Cohort
+
+For one agent and service vertical, report what independent customers paid after refunds, how many payer groups returned for a second paid task, and whether revenue covered the cost of delivering the entire cohort. Run the example locally with Python 3.
+
+[source,bash]
+----
+python tools/task_cohort.py pilot/core-pilot/task-cohort.example.json
+----
+
+The synthetic example contains five tasks. The same buyer paid twice. A second buyer received a full refund, a sponsor paid for another task, and an unpaid task still consumed resources. Net external revenue is 1,800 US cents. Total cost is 1,200 cents including shared overhead. The resulting surplus is 600 cents.
+
+To analyze your own records, copy the example to a private location and set `basis` to `operator_reported`. Use one unit of account in integer minor units, one explicitly bounded cohort, and a common cutoff for settlements, refunds and costs in the as_of field (inclusive UTC date). Include failed, free, and unpaid work in that cohort. Enter all eight cost categories, including attributable idle and shared expenses in `shared_costs`. Allocate each expense once. An API invoice already entered under `api` must not also be entered under `compute`.
+
+Use a unique task ID and at most one finalized settlement item per task. Use `null` for tasks without finalized receipts. For a batched payment, reconcile task-level allocations to the original payment and use a distinct finality reference for each item. Consolidate multiple payments for a task in a reconciled settlement statement before importing. Include cumulative refunds and reversals through the cutoff, and rerun the complete snapshot after corrections.
+
+Assign a stable local alias to each payer control group. Classify receipts as `external`, `related_party`, `subsidy`, `restricted`, or `unclassified`. Use `external` only for unrestricted, independent customer payments for delivered work. Use `unclassified` when evidence is insufficient. Fund restrictions take precedence when categories overlap. A payer group counts as a repeat customer after two distinct tasks each retain positive external revenue. The surplus equals net external receipts minus all reported costs. It covers the selected task cohort only.
+
+The report carries the supplied evidence basis. Operators reconcile the source records, payer independence and cost completeness before interpreting results. Run this command from a private copy of the data and keep customer records out of the repository.
+
 == Specification Validation
 
 [source,bash]

@@ -1,0 +1,115 @@
+{
+  "schema": "oaen-task-cohort/1",
+  "basis": "synthetic",
+  "agent": "example-agent",
+  "vertical": "catalog-data-check",
+  "cohort": "example-batch-01",
+  "as_of": "2026-09-30",
+  "unit": "USD_cent",
+  "shared_costs": {
+    "compute": 0,
+    "api": 0,
+    "storage": 20,
+    "verification": 0,
+    "payment": 0,
+    "security": 60,
+    "coordination": 40,
+    "protocol_overhead": 80
+  },
+  "tasks": [
+    {
+      "task_id": "job-1",
+      "costs": {
+        "compute": 100,
+        "api": 40,
+        "storage": 0,
+        "verification": 40,
+        "payment": 20,
+        "security": 0,
+        "coordination": 0,
+        "protocol_overhead": 0
+      },
+      "settlement": {
+        "finality_ref": "receipt-1",
+        "payer_group": "buyer-A",
+        "source": "external",
+        "gross": 1200,
+        "refunded": 200
+      }
+    },
+    {
+      "task_id": "job-2",
+      "costs": {
+        "compute": 100,
+        "api": 40,
+        "storage": 0,
+        "verification": 40,
+        "payment": 20,
+        "security": 0,
+        "coordination": 0,
+        "protocol_overhead": 0
+      },
+      "settlement": {
+        "finality_ref": "receipt-2",
+        "payer_group": "buyer-A",
+        "source": "external",
+        "gross": 800,
+        "refunded": 0
+      }
+    },
+    {
+      "task_id": "job-3",
+      "costs": {
+        "compute": 100,
+        "api": 40,
+        "storage": 0,
+        "verification": 40,
+        "payment": 20,
+        "security": 0,
+        "coordination": 0,
+        "protocol_overhead": 0
+      },
+      "settlement": {
+        "finality_ref": "receipt-3",
+        "payer_group": "buyer-B",
+        "source": "external",
+        "gross": 500,
+        "refunded": 500
+      }
+    },
+    {
+      "task_id": "job-4",
+      "costs": {
+        "compute": 100,
+        "api": 40,
+        "storage": 0,
+        "verification": 40,
+        "payment": 20,
+        "security": 0,
+        "coordination": 0,
+        "protocol_overhead": 0
+      },
+      "settlement": {
+        "finality_ref": "receipt-4",
+        "payer_group": "sponsor",
+        "source": "subsidy",
+        "gross": 1500,
+        "refunded": 0
+      }
+    },
+    {
+      "task_id": "job-5",
+      "costs": {
+        "compute": 100,
+        "api": 40,
+        "storage": 0,
+        "verification": 60,
+        "payment": 0,
+        "security": 0,
+        "coordination": 0,
+        "protocol_overhead": 0
+      },
+      "settlement": null
+    }
+  ]
+}
