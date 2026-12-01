@@ -45,6 +45,9 @@ jobs:
       - name: Test economic integrity simulation
         run: python3 -m unittest tests/test_economics.py
 
+      - name: Test task cohort report and example
+        run: python3 -m unittest discover -s tests -p test_task_cohort.py
+
       - name: Install receipt encryption dependency
         run: python3 -m pip install -r implementation/runtime/requirements.txt
 
