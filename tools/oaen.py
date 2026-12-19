@@ -99,6 +99,10 @@ def main():
     sub.add_parser("status")
     audit = sub.add_parser("audit")
     audit.add_argument("job")
+    receipt = sub.add_parser("receipt")
+    receipt.add_argument("job")
+    receipt.add_argument("--key-file", type=Path, required=True)
+    receipt.add_argument("--expires-at", type=int, required=True)
     run = sub.add_parser("run")
     run.add_argument("job")
     run.add_argument("approved", type=Path)
@@ -113,15 +117,24 @@ def main():
     kernel = Kernel(args.db)
     if args.command == "status":
         return kernel.snapshot()
-    if args.command == "audit":
-        action = kernel.get(args.job)
-        events = [event for event in kernel.events()
-                  if event["operation_id"] == args.job]
+    if args.command in ("audit", "receipt"):
+        root, action, events = kernel.operation_audit(args.job)
         for event in events:
             event["detail"] = json.loads(event["detail"])
-        return {"schema": "oaen.local-operation-audit.v1",
-                "basis": "local_ledger", "unit": "local_credit",
-                "operation": action, "events": events}
+        payload = {"schema": "oaen.local-operation-audit.v1",
+                   "basis": "local_ledger", "unit": "local_credit",
+                   "operation": action, "events": events}
+        if args.command == "audit":
+            return payload
+        import time
+        from oaen_runtime.receipts import ReceiptContext, seal_receipt
+        if args.expires_at <= int(time.time()):
+            raise ValueError("receipt expiry must be in the future")
+        if action["state"] not in ("CONFIRMED", "NOT_EXECUTED", "CANCELLED"):
+            raise ValueError("receipt requires a terminal operation")
+        context = ReceiptContext("oaen.local-operation-audit.v1", root,
+                                 action["operation_key"], "local-audit")
+        return seal_receipt(payload, args.key_file.read_bytes(), context, args.expires_at)
     generation = kernel.snapshot()["generation"]
     if args.command == "run" and generation == 0:
         generation = kernel.acquire_generation(expected=0)

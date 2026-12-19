@@ -350,3 +350,14 @@ class Kernel:
     def events(self):
         with self._connect() as db:
             return [dict(row) for row in db.execute("SELECT * FROM events ORDER BY sequence")]
+
+    def operation_audit(self, operation_id):
+        """Read operation and its events from one SQLite snapshot."""
+        with self._connect() as db:
+            db.execute("BEGIN")
+            action = self._effect(db, operation_id)
+            events = [dict(row) for row in db.execute(
+                "SELECT * FROM events WHERE operation_id=? ORDER BY sequence",
+                (operation_id,))]
+            root, = db.execute("SELECT root FROM policy WHERE id=1").fetchone()
+            return root, action, events

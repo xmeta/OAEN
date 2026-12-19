@@ -44,6 +44,27 @@ class LocalAgentTest(unittest.TestCase):
             self.assertEqual(audit["events"][-1]["detail"]["evidence_hash"],
                              audit["operation"]["evidence_hash"])
             self.assertEqual(invoke("audit", "job"), audit)
+            import time
+            sys.path.insert(0, str(ROOT / "implementation/runtime"))
+            from oaen_runtime.receipts import ReceiptContext, generate_key, open_receipt, ReceiptError
+            key = generate_key()
+            keyfile = Path(folder) / "receipt.key"
+            keyfile.write_bytes(key)
+            now = int(time.time())
+            envelope = invoke("receipt", "job", "--key-file", keyfile,
+                              "--expires-at", str(now + 60))
+            context = ReceiptContext("oaen.local-operation-audit.v1",
+                                     envelope["header"]["root_id"],
+                                     audit["operation"]["operation_key"], "local-audit")
+            self.assertEqual(open_receipt(envelope, key, context, now=now), audit)
+            self.assertNotIn("actual_amount", json.dumps(envelope))
+            with self.assertRaises(ReceiptError):
+                open_receipt(envelope, generate_key(), context, now=now)
+            with self.assertRaises(ReceiptError):
+                open_receipt(envelope, key, context, now=now + 60)
+            invoke("receipt", "job", "--key-file", keyfile,
+                   "--expires-at", str(now - 1), success=False)
+
             with sqlite3.connect(db) as conn:
                 conn.execute("UPDATE catalog_results SET report='{}'")
             conn.close()
