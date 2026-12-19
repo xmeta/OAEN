@@ -105,3 +105,20 @@ class LocalAgentTest(unittest.TestCase):
             self.assertIsNone(adapter.lookup(request))
             self.assertEqual(kernel.snapshot()["reserved"], 1)
             self.assertEqual(adapter.submit(request).outcome, "CONFIRMED")
+
+    def test_concurrent_distinct_jobs_cannot_overspend(self):
+        from concurrent.futures import ThreadPoolExecutor
+        with tempfile.TemporaryDirectory() as folder:
+            db = Path(folder) / "agent.sqlite"
+            def invoke(*args):
+                return subprocess.run([sys.executable, ROOT / "tools/oaen.py",
+                                       "--db", db, *args], text=True, capture_output=True)
+            self.assertEqual(invoke("init", "--credits", "1").returncode, 0)
+            inputs = [SAMPLE / "approved.csv", SAMPLE / "candidate.csv"]
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                results = list(pool.map(lambda i: invoke("run", f"job-{i}", *inputs), range(4)))
+            self.assertEqual(sum(r.returncode == 0 for r in results), 1)
+            self.assertEqual(json.loads(invoke("status").stdout)["spent"], 1)
+            with sqlite3.connect(db) as conn:
+                self.assertEqual(conn.execute("SELECT count(*) FROM catalog_results").fetchone()[0], 1)
+            conn.close()
