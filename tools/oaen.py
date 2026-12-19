@@ -103,6 +103,7 @@ def main():
     receipt.add_argument("job")
     receipt.add_argument("--key-file", type=Path, required=True)
     receipt.add_argument("--expires-at", type=int, required=True)
+    receipt.add_argument("--store", action="store_true", help="Persist one immutable receipt per operation")
     run = sub.add_parser("run")
     run.add_argument("job")
     run.add_argument("approved", type=Path)
@@ -127,14 +128,33 @@ def main():
         if args.command == "audit":
             return payload
         import time
-        from oaen_runtime.receipts import ReceiptContext, seal_receipt
+        from oaen_runtime.receipts import ReceiptContext, seal_receipt, open_receipt
         if args.expires_at <= int(time.time()):
             raise ValueError("receipt expiry must be in the future")
         if action["state"] not in ("CONFIRMED", "NOT_EXECUTED", "CANCELLED"):
             raise ValueError("receipt requires a terminal operation")
         context = ReceiptContext("oaen.local-operation-audit.v1", root,
                                  action["operation_key"], "local-audit")
-        return seal_receipt(payload, args.key_file.read_bytes(), context, args.expires_at)
+        key = args.key_file.read_bytes()
+        if not args.store:
+            return seal_receipt(payload, key, context, args.expires_at)
+        with closing(LocalCatalog(args.db).connect()) as db, db:
+            db.execute("PRAGMA synchronous=EXTRA")
+            db.execute("BEGIN IMMEDIATE")
+            db.execute("CREATE TABLE IF NOT EXISTS local_receipts "
+                       "(operation_key TEXT PRIMARY KEY, envelope TEXT NOT NULL)")
+            row = db.execute("SELECT envelope FROM local_receipts WHERE operation_key=?",
+                             (action["operation_key"],)).fetchone()
+            if row:
+                envelope = json.loads(row[0])
+                if (envelope["header"]["expires_at"] != args.expires_at or
+                        open_receipt(envelope, key, context, now=int(time.time())) != payload):
+                    raise ValueError("stored receipt conflicts with requested snapshot or expiry")
+                return envelope
+            envelope = seal_receipt(payload, key, context, args.expires_at)
+            db.execute("INSERT INTO local_receipts VALUES (?, ?)",
+                       (action["operation_key"], json.dumps(envelope, sort_keys=True)))
+            return envelope
     generation = kernel.snapshot()["generation"]
     if args.command == "run" and generation == 0:
         generation = kernel.acquire_generation(expected=0)

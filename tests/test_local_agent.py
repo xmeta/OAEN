@@ -58,6 +58,21 @@ class LocalAgentTest(unittest.TestCase):
                                      audit["operation"]["operation_key"], "local-audit")
             self.assertEqual(open_receipt(envelope, key, context, now=now), audit)
             self.assertNotIn("actual_amount", json.dumps(envelope))
+            stored = invoke("receipt", "job", "--key-file", keyfile,
+                            "--expires-at", str(now + 60), "--store")
+            self.assertEqual(invoke("receipt", "job", "--key-file", keyfile,
+                                    "--expires-at", str(now + 60), "--store"), stored)
+            self.assertEqual(open_receipt(stored, key, context, now=now), audit)
+            invoke("receipt", "job", "--key-file", keyfile,
+                   "--expires-at", str(now + 61), "--store", success=False)
+            wrong = Path(folder) / "wrong.key"
+            wrong.write_bytes(generate_key())
+            invoke("receipt", "job", "--key-file", wrong,
+                   "--expires-at", str(now + 60), "--store", success=False)
+            with sqlite3.connect(db) as conn:
+                self.assertEqual(conn.execute("SELECT count(*) FROM local_receipts").fetchone()[0], 1)
+            conn.close()
+
             with self.assertRaises(ReceiptError):
                 open_receipt(envelope, generate_key(), context, now=now)
             with self.assertRaises(ReceiptError):
