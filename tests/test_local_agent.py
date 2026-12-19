@@ -39,3 +39,36 @@ class LocalAgentTest(unittest.TestCase):
                 conn.execute("UPDATE catalog_results SET report='{}'")
             conn.close()
             self.assertIn("CONFLICTING_TERMINAL_EVIDENCE", invoke("result", "job", success=False))
+
+    def test_reconcile_after_durable_result_before_settlement(self):
+        # Simulate process loss after the worker commits but before resolve.
+        sys.path.insert(0, str(ROOT / "tools"))
+        import oaen
+        from oaen_runtime.executor import DispatchRequest
+        from oaen_runtime.kernel import encode_request
+        with tempfile.TemporaryDirectory() as folder:
+            db = Path(folder) / "agent.sqlite"
+            kernel = oaen.Kernel.bootstrap(db, balance=1, reserve=0,
+                                           per_action=1, per_day=1,
+                                           providers=[oaen.PROVIDER])
+            generation = kernel.acquire_generation(expected=0)
+            payload = {name: {sku: item.record() for sku, item in
+                       oaen.read_catalog(SAMPLE / (name + ".csv"), oaen.COLUMNS).items()}
+                       for name in ("approved", "candidate")}
+            kernel.prepare("recover", oaen.PROVIDER, payload, 1, generation)
+            action = kernel.dispatch("recover", generation)
+            request = DispatchRequest(operation_id="recover", provider=oaen.PROVIDER,
+                                      operation_key=action["operation_key"],
+                                      request_hash=action["request_hash"], generation=generation,
+                                      body=encode_request(oaen.PROVIDER, payload, 1))
+            oaen.LocalCatalog(db).submit(request)
+            self.assertEqual(kernel.get("recover")["state"], "SUBMITTED")
+            for _ in range(2):
+                result = subprocess.run([sys.executable, ROOT / "tools/oaen.py", "--db", db,
+                                         "result", "recover"], text=True, capture_output=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(json.loads(result.stdout)["state"], "CONFIRMED")
+            self.assertEqual(kernel.snapshot()["spent"], 1)
+            with sqlite3.connect(db) as conn:
+                self.assertEqual(conn.execute("SELECT count(*) FROM catalog_results").fetchone()[0], 1)
+            conn.close()
