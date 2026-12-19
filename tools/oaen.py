@@ -64,7 +64,28 @@ class LocalCatalog:
     def lookup(self, operation):
         report = self.result(operation.operation_key, operation.request_hash)
         if report is None:
-            return None
+            # UNKNOWN fences future local writes. Recheck absence under the
+            # same database lock before issuing negative terminal evidence.
+            with closing(self.connect()) as db, db:
+                db.execute("BEGIN IMMEDIATE")
+                action = db.execute(
+                    "SELECT provider, operation_key, request_hash, state "
+                    "FROM effects WHERE operation_id=?", (operation.operation_id,)
+                ).fetchone()
+                generation, = db.execute("SELECT generation FROM policy WHERE id=1").fetchone()
+                if (generation != operation.generation or
+                        action != (PROVIDER, operation.operation_key,
+                                   operation.request_hash, "UNKNOWN")):
+                    return None
+                exists = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' "
+                                    "AND name='catalog_results'").fetchone()
+                row = db.execute("SELECT report FROM catalog_results WHERE operation_key=?",
+                                 (operation.operation_key,)).fetchone() if exists else None
+                if row is None:
+                    return RemoteEvidence(PROVIDER, operation.operation_key,
+                                          operation.request_hash, "NOT_EXECUTED", 0,
+                                          "local-fenced-absence-v1")
+                return None
         reference = hashlib.sha256(report.encode()).hexdigest()
         return RemoteEvidence(PROVIDER, operation.operation_key, operation.request_hash, "CONFIRMED", 1, reference)
 

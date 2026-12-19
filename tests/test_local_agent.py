@@ -122,3 +122,33 @@ class LocalAgentTest(unittest.TestCase):
             with sqlite3.connect(db) as conn:
                 self.assertEqual(conn.execute("SELECT count(*) FROM catalog_results").fetchone()[0], 1)
             conn.close()
+
+    def test_reconcile_fenced_absence_releases_reserved_credit(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        import oaen
+        from oaen_runtime.executor import DispatchRequest
+        from oaen_runtime.kernel import encode_request
+        with tempfile.TemporaryDirectory() as folder:
+            db = Path(folder) / "agent.sqlite"
+            kernel = oaen.Kernel.bootstrap(db, balance=1, reserve=0,
+                                           per_action=1, per_day=1,
+                                           providers=[oaen.PROVIDER])
+            generation = kernel.acquire_generation(expected=0)
+            payload = {name: {sku: item.record() for sku, item in
+                       oaen.read_catalog(SAMPLE / (name + ".csv"), oaen.COLUMNS).items()}
+                       for name in ("approved", "candidate")}
+            kernel.prepare("lost", oaen.PROVIDER, payload, 1, generation)
+            action = kernel.dispatch("lost", generation)
+            request = DispatchRequest(operation_id="lost", provider=oaen.PROVIDER,
+                                      operation_key=action["operation_key"],
+                                      request_hash=action["request_hash"], generation=generation,
+                                      body=encode_request(oaen.PROVIDER, payload, 1))
+            adapter = oaen.LocalCatalog(db)
+            self.assertIsNone(adapter.lookup(request))
+            result = oaen.Executor(kernel, {oaen.PROVIDER: adapter}).reconcile("lost", generation)
+            self.assertEqual(result["state"], "NOT_EXECUTED")
+            self.assertEqual(kernel.snapshot()["reserved"], 0)
+            self.assertEqual(kernel.snapshot()["spent"], 0)
+            self.assertEqual(kernel.snapshot()["available"], 1)
+            with self.assertRaisesRegex(oaen.Rejected, "UNAUTHORIZED_CATALOG_DISPATCH"):
+                adapter.submit(request)
