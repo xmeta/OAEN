@@ -97,6 +97,8 @@ def main():
     init = sub.add_parser("init")
     init.add_argument("--credits", type=int, default=100)
     sub.add_parser("status")
+    audit = sub.add_parser("audit")
+    audit.add_argument("job")
     run = sub.add_parser("run")
     run.add_argument("job")
     run.add_argument("approved", type=Path)
@@ -111,6 +113,15 @@ def main():
     kernel = Kernel(args.db)
     if args.command == "status":
         return kernel.snapshot()
+    if args.command == "audit":
+        action = kernel.get(args.job)
+        events = [event for event in kernel.events()
+                  if event["operation_id"] == args.job]
+        for event in events:
+            event["detail"] = json.loads(event["detail"])
+        return {"schema": "oaen.local-operation-audit.v1",
+                "basis": "local_ledger", "unit": "local_credit",
+                "operation": action, "events": events}
     generation = kernel.snapshot()["generation"]
     if args.command == "run" and generation == 0:
         generation = kernel.acquire_generation(expected=0)

@@ -35,6 +35,15 @@ class LocalAgentTest(unittest.TestCase):
             self.assertIn("CONFLICT", invoke("run", "job", *reversed(inputs), success=False))
             invoke("run", "another", *inputs, success=False)
             self.assertEqual(invoke("status")["spent"], 1)
+            audit = invoke("audit", "job")
+            self.assertEqual(audit["unit"], "local_credit")
+            self.assertEqual(audit["operation"]["state"], "CONFIRMED")
+            self.assertEqual([e["kind"] for e in audit["events"]],
+                             ["PREPARED", "SUBMITTED", "CONFIRMED"])
+            self.assertEqual(audit["events"][-1]["detail"]["actual_amount"], 1)
+            self.assertEqual(audit["events"][-1]["detail"]["evidence_hash"],
+                             audit["operation"]["evidence_hash"])
+            self.assertEqual(invoke("audit", "job"), audit)
             with sqlite3.connect(db) as conn:
                 conn.execute("UPDATE catalog_results SET report='{}'")
             conn.close()
