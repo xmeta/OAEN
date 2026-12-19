@@ -38,6 +38,15 @@ class LocalCatalog:
             generation, = db.execute("SELECT generation FROM policy WHERE id=1").fetchone()
             if generation != request.generation:
                 raise Rejected("STALE_GENERATION")
+            action = db.execute(
+                "SELECT provider, operation_key, request_hash, generation, state, amount "
+                "FROM effects WHERE operation_id=?", (request.operation_id,)
+            ).fetchone()
+            if (action != (PROVIDER, request.operation_key, request.request_hash,
+                           request.generation, "SUBMITTED", 1)
+                    or request.provider != PROVIDER
+                    or hashlib.sha256(request.body).hexdigest() != request.request_hash):
+                raise Rejected("UNAUTHORIZED_CATALOG_DISPATCH")
             db.execute("CREATE TABLE IF NOT EXISTS catalog_results "
                        "(operation_key TEXT PRIMARY KEY, request_hash TEXT NOT NULL, report TEXT NOT NULL)")
             db.execute("INSERT INTO catalog_results VALUES (?, ?, ?)",

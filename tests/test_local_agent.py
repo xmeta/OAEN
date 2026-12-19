@@ -72,3 +72,36 @@ class LocalAgentTest(unittest.TestCase):
             with sqlite3.connect(db) as conn:
                 self.assertEqual(conn.execute("SELECT count(*) FROM catalog_results").fetchone()[0], 1)
             conn.close()
+
+    def test_worker_rejects_unbound_and_undispatched_requests(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        import oaen
+        from dataclasses import replace
+        from oaen_runtime.executor import DispatchRequest
+        from oaen_runtime.kernel import encode_request
+        with tempfile.TemporaryDirectory() as folder:
+            db = Path(folder) / "agent.sqlite"
+            kernel = oaen.Kernel.bootstrap(db, balance=1, reserve=0,
+                                           per_action=1, per_day=1,
+                                           providers=[oaen.PROVIDER])
+            generation = kernel.acquire_generation(expected=0)
+            payload = {name: {sku: item.record() for sku, item in
+                       oaen.read_catalog(SAMPLE / (name + ".csv"), oaen.COLUMNS).items()}
+                       for name in ("approved", "candidate")}
+            action = kernel.prepare("job", oaen.PROVIDER, payload, 1, generation)
+            request = DispatchRequest(operation_id="job", provider=oaen.PROVIDER,
+                                      operation_key=action["operation_key"],
+                                      request_hash=action["request_hash"], generation=generation,
+                                      body=encode_request(oaen.PROVIDER, payload, 1))
+            adapter = oaen.LocalCatalog(db)
+            with self.assertRaisesRegex(oaen.Rejected, "UNAUTHORIZED_CATALOG_DISPATCH"):
+                adapter.submit(request)
+            kernel.dispatch("job", generation)
+            for forged in (replace(request, operation_id="missing"),
+                           replace(request, operation_key="forged"),
+                           replace(request, body=encode_request(oaen.PROVIDER, payload, 2))):
+                with self.assertRaisesRegex(oaen.Rejected, "UNAUTHORIZED_CATALOG_DISPATCH"):
+                    adapter.submit(forged)
+            self.assertIsNone(adapter.lookup(request))
+            self.assertEqual(kernel.snapshot()["reserved"], 1)
+            self.assertEqual(adapter.submit(request).outcome, "CONFIRMED")
