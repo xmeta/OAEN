@@ -45,6 +45,9 @@ jobs:
       - name: Test economic integrity simulation
         run: python3 -m unittest tests/test_economics.py
 
+      - name: Run the local OAEN agent across process restarts
+        run: python3 -m unittest discover -s tests -p test_local_agent.py
+
       - name: Test task cohort report and example
         run: python3 -m unittest discover -s tests -p test_task_cohort.py
 

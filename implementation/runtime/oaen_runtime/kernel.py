@@ -350,3 +350,34 @@ class Kernel:
     def events(self):
         with self._connect() as db:
             return [dict(row) for row in db.execute("SELECT * FROM events ORDER BY sequence")]
+
+    def operation_audit(self, operation_id):
+        """Read operation and its events from one SQLite snapshot."""
+        with self._connect() as db:
+            db.execute("BEGIN")
+            action = self._effect(db, operation_id)
+            events = [dict(row) for row in db.execute(
+                "SELECT * FROM events WHERE operation_id=? ORDER BY sequence",
+                (operation_id,))]
+            root, = db.execute("SELECT root FROM policy WHERE id=1").fetchone()
+            return root, action, events
+
+    def economic_snapshot(self):
+        """Reconcile local credit costs against the authoritative book."""
+        with self._connect() as db:
+            db.execute("BEGIN")
+            book = dict(db.execute("SELECT * FROM book WHERE id=1").fetchone())
+            book.pop("id")
+            costs = []
+            for row in db.execute(
+                    "SELECT operation_id, detail FROM events WHERE kind='CONFIRMED' ORDER BY sequence"):
+                detail = json.loads(row["detail"])
+                costs.append({"operation_id": row["operation_id"],
+                              "amount": detail["actual_amount"],
+                              "evidence_hash": detail["evidence_hash"]})
+            if (len({c["operation_id"] for c in costs}) != len(costs)
+                    or sum(c["amount"] for c in costs) != book["spent"]):
+                raise Rejected("ECONOMIC_LEDGER_MISMATCH")
+            return {"schema": "oaen.local-economic-snapshot.v1",
+                    "basis": "local_ledger", "unit": "local_credit",
+                    "book": book, "costs": costs}

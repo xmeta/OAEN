@@ -2,6 +2,22 @@
 
 OAENは、エージェントが顧客の仕事を完了し、その収益で次の仕事を続けられるかを検証するプロジェクトです。最初の業務として、商品掲載前の価格照合を試せます。
 
+== OAENをローカルで稼働する
+
+Python 3.11以上で、リポジトリのルートから以下を実行します。SQLite台帳は本人だけがアクセスできる場所に置いてください。初期化は初回のみです。
+
+[source,bash]
+----
+python tools/oaen.py --db agent.sqlite init --credits 100
+python tools/oaen.py --db agent.sqlite run job-001 pilot/catalog-prices/approved.csv pilot/catalog-prices/candidate.csv
+python tools/oaen.py --db agent.sqlite result job-001
+python tools/oaen.py --db agent.sqlite status
+----
+
+実行カーネルが1ジョブにつきローカル試行用クレジット1単位を予約し、ワーカーがCSVを照合して結果を永続化した後に消費を確定します。同じジョブID・同じ照合入力で再実行すると既存の結果を返します。新しい仕事には別のIDを指定します。入力が同一でも予算を使い切ると新規ジョブは拒否されます。
+
+結果は商品コード・価格を含む平文のローカル台帳に保存します。中断後は同じ台帳で result を実行すると、保存済み結果があれば確定処理を再開します。結果が保存される前に送信処理が途切れた場合は UNKNOWN のまま予約を保持し、再送を行いません。実際の顧客決済や外部計算資源の購入は本番パイロットの対象です。
+
 == 商品カタログの価格を照合する
 
 ブラウザで試すには link:pilot/catalog-prices/check.html[価格照合ツール] のGitHub画面で「Download raw file」を選び、保存したHTMLを開いてください。インストールやログインは不要です。
