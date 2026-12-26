@@ -97,6 +97,7 @@ def main():
     init = sub.add_parser("init")
     init.add_argument("--credits", type=int, default=100)
     sub.add_parser("status")
+    sub.add_parser("economy")
     audit = sub.add_parser("audit")
     audit.add_argument("job")
     receipt = sub.add_parser("receipt")
@@ -118,6 +119,8 @@ def main():
     kernel = Kernel(args.db)
     if args.command == "status":
         return kernel.snapshot()
+    if args.command == "economy":
+        return kernel.economic_snapshot()
     if args.command in ("audit", "receipt"):
         root, action, events = kernel.operation_audit(args.job)
         for event in events:

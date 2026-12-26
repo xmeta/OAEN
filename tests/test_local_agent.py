@@ -44,6 +44,21 @@ class LocalAgentTest(unittest.TestCase):
             self.assertEqual(audit["events"][-1]["detail"]["evidence_hash"],
                              audit["operation"]["evidence_hash"])
             self.assertEqual(invoke("audit", "job"), audit)
+            economy = invoke("economy")
+            self.assertEqual(economy["unit"], "local_credit")
+            self.assertEqual(economy["book"]["spent"], 1)
+            self.assertEqual(economy["costs"], [{"operation_id": "job", "amount": 1,
+                              "evidence_hash": audit["operation"]["evidence_hash"]}])
+            self.assertEqual(invoke("economy"), economy)
+            with sqlite3.connect(db) as conn:
+                conn.execute("UPDATE events SET detail='{}' WHERE kind='CONFIRMED'")
+            conn.close()
+            invoke("economy", success=False)
+            with sqlite3.connect(db) as conn:
+                conn.execute("UPDATE events SET detail=? WHERE kind='CONFIRMED'",
+                             (json.dumps(audit["events"][-1]["detail"]),))
+            conn.close()
+
             import time
             sys.path.insert(0, str(ROOT / "implementation/runtime"))
             from oaen_runtime.receipts import ReceiptContext, generate_key, open_receipt, ReceiptError
